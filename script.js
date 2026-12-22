@@ -1746,7 +1746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const back = document.querySelector('.feat-back');
     const wins = [feat, back].filter(Boolean);
     if (feat) {
-        const EDGE = 8, MIN_W = 220, MIN_H = 240;
+        const EDGE = 8, MIN_W = 170, MIN_H = 190;
         const featDock = document.querySelector('.dock-featured');
         // The dock icon shows while a featured window is closed
         const sync = () => { if (featDock) featDock.hidden = !wins.some((w) => w.hidden); };

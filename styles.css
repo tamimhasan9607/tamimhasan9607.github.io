@@ -7683,3 +7683,19 @@ button.dock-item { border: 0; padding: 0; cursor: pointer; font-family: inherit;
 /* First visit: the About close dot pulses a few times */
 @keyframes close-hint { 0% { box-shadow: 0 0 0 0 rgba(242, 90, 60, .55); } 70% { box-shadow: 0 0 0 9px rgba(242, 90, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 90, 60, 0); } }
 .panel-bar .about-panel-close.is-hint:not(#_)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: close-hint 1s ease-out 4; pointer-events: none; }
+/* Home screen scales with the screen: full size at 1440px wide, down to 70% on smaller laptops */
+:root { --u: clamp(.7px, calc(100vw / 1440), 1px); }
+@media (min-width: 769px) {
+    .home-intro:not(#_) { max-width: calc(760 * var(--u)); }
+    .home-intro-title:not(#_) { font-size: calc(64 * var(--u)); }
+    .home-intro-sub:not(#_) { max-width: calc(560 * var(--u)); margin-top: calc(22 * var(--u)); font-size: calc(22 * var(--u)); }
+    .feat-win:not(#_) { width: calc(260 * var(--u)); border-radius: calc(12 * var(--u)); }
+    .feat-bar:not(#_) { height: calc(30 * var(--u)); font-size: calc(12 * var(--u)); }
+    .feat-close:not(#_) { left: calc(12 * var(--u)); top: calc(10 * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); box-shadow: calc(16 * var(--u)) 0 0 #e5e7eb, calc(32 * var(--u)) 0 0 #e5e7eb; }
+    .feat-body:not(#_) { padding: calc(13 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); }
+    .feat-tag:not(#_) { font-size: calc(11 * var(--u)); }
+    .feat-title:not(#_) { margin: calc(4 * var(--u)) 0; font-size: calc(17 * var(--u)); }
+    .feat-text:not(#_) { margin: 0 0 calc(12 * var(--u)); font-size: calc(12.5 * var(--u)); }
+    .feat-btn:not(#_) { padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u)); font-size: calc(13 * var(--u)); }
+}
+@media (max-width: 1100px) { .feat-win:not(#_) { display: none; } }
