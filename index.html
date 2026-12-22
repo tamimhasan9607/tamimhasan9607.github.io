@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>document.documentElement.dataset.theme = 'light'; try { var p = localStorage.getItem('palette'); if (/^(cream|blue|green|purple)$/.test(p)) document.documentElement.dataset.palette = p; } catch (e) {}</script>
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
-    <script>(function () { var page = { about: 'about-details.html', projects: 'projects.html', skills: 'skills.html', achievements: 'achievements.html', gallery: 'gallery.html', contact: 'contact.html' }[location.hash.slice(1)]; if (page) location.replace(page); })();</script>
+    <script>(function () { var page = { about: 'about-details.html', skills: 'skills.html', achievements: 'achievements.html', gallery: 'gallery.html', contact: 'contact.html' }[location.hash.slice(1)]; if (page) location.replace(page); })();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tamim</title>
 
@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="styles.css?v=36">
+    <link rel="stylesheet" href="styles.css?v=195">
 
 </head>
 <body class="hero-light">
@@ -52,9 +52,9 @@
             <ul class="nav-menu" id="navMenu">
                 <li><a href="index.html" class="nav-link active">Home</a></li>
                 <li><a href="about-details.html" class="nav-link">About</a></li>
-                <li><a href="projects.html" class="nav-link">Showcase</a></li>
                 <li><a href="contact.html" class="nav-link">Contact</a></li>
             </ul>
+
 
             <div class="nav-actions">
                 <button class="hamburger" id="hamburger" aria-label="Menu">
@@ -66,122 +66,39 @@
     </nav>
 
     <main class="main-content">
-    <section id="home" class="hero">
-        <div class="hero-slider">
-            <div class="hero-track">
-                <div class="hero-slide">
-                <div class="hero-container">
-                    <div class="hero-content">
-                        <h1 class="hero-title hero-intro">
-                            I’m Tamim, a technologist and Certified ScrumMaster®.<br>
-                            I bring people, data, and technology together to solve real problems.
-                        </h1>
-
-                        <p class="hero-current">
-                            Currently at <strong>Federation University Australia</strong>.
-                        </p>
-
-                        <div class="hero-actions">
-                            <a href="projects.html" class="btn btn-primary">
-                                View Projects
-                            </a>
-                            <a href="contact.html" class="btn btn-secondary">Get in Touch</a>
-                        </div>
-
-                    </div>
-
-                    <div class="hero-visual">
-                        <div class="geometric-profile">
-                            <div class="geo-image-container">
-                                <img src="assets/n1-clean.webp?v=3" alt="Tamim" class="geo-image">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                </div>
-
-                <div class="hero-slide" aria-hidden="true" inert>
-                    <div class="hero-container">
-                        <div class="hero-content">
-                            <p class="hero-project-label">Featured Project</p>
-                            <h2 class="hero-project-title">VicHealth Anti-Vaping VR</h2>
-                            <p class="hero-project-text">An immersive educational VR experience built with Meta Quest 3, Unity, and Blender.</p>
-                            <div class="hero-actions">
-                                <a href="vr-project.html" class="btn btn-primary">View Project</a>
-                                <a href="projects.html" class="btn btn-secondary">All Projects</a>
-                            </div>
-                        </div>
-
-                        <div class="hero-visual">
-                            <div class="geometric-profile">
-                                <div class="geo-image-container">
-                                    <img src="assets/Tutorial%20Environment.png" alt="Beyond the Vape VR tutorial environment" class="hero-project-image" loading="lazy">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <section id="home" class="stack-hero" aria-label="Home">
+        <div class="home-intro is-entering">
+            <h1 class="home-intro-title">I’m Tamim, a technologist and Certified ScrumMaster®.</h1>
+            <p class="home-intro-sub">I bring people, data, and technology together to solve real problems.</p>
+        </div>
+        <div class="feat-win feat-back is-entering">
+            <div class="feat-bar"><button type="button" class="feat-close" aria-label="Close featured project"></button>Featured project</div>
+            <img src="assets/tiles/vr.jpg" alt="Beyond the Vape: the VicHealth virtual reality room">
+            <div class="feat-body">
+                <div class="feat-tag">Featured</div>
+                <h2 class="feat-title">Beyond the Vape</h2>
+                <p class="feat-text">A virtual reality experience that shows young adults how vaping harms the body.</p>
+                <a class="feat-btn" href="vr-project.html" data-open-project data-title="Beyond the Vape">Open project</a>
             </div>
         </div>
-
-        <div class="hero-bar" role="group" aria-label="Homepage highlights">
-            <button type="button" class="hero-segment" data-dwell="2500" aria-label="Show introduction"></button>
-            <button type="button" class="hero-segment" data-dwell="4500" aria-label="Show featured project"></button>
-        </div>
-    </section>
-
-    <section class="explore section-padding" aria-labelledby="explore-title">
-        <div class="container">
-            <div class="section-header" data-animate="fade-up">
-                <span class="section-tag">Explore</span>
-                <h2 class="section-title" id="explore-title">Take a Closer Look</h2>
-            </div>
-
-            <div class="explore-grid">
-            <a href="projects.html" class="explore-card explore-card--wide" data-animate="fade-up" data-delay="0">
-                <div class="explore-media">
-                    <img src="assets/Tutorial%20Environment.png" alt="" loading="lazy">
-                </div>
-                <div class="explore-copy">
-                    <span class="explore-label">Projects</span>
-                    <h3>Featured Projects</h3>
-                    <p>15+ projects spanning VR development, data analytics, AI/ML, and business process optimization.</p>
-                </div>
-            </a>
-            <a href="about-details.html" class="explore-card" data-animate="fade-up" data-delay="80">
-                <span class="explore-label">About</span>
-                <h3>Building With Purpose</h3>
-                <p>My journey, experience, and the people-first way I lead.</p>
-            </a>
-            <a href="skills.html" class="explore-card" data-animate="fade-up" data-delay="0">
-                <span class="explore-label">Skills</span>
-                <h3>Skills &amp; Technologies</h3>
-                <p>Data science, project management, software, VR, and web development.</p>
-            </a>
-            <a href="gallery.html" class="explore-card explore-card--wide" data-animate="fade-up" data-delay="80">
-                <div class="explore-media">
-                    <img src="assets/1.webp" alt="" loading="lazy">
-                </div>
-                <div class="explore-copy">
-                    <span class="explore-label">Gallery</span>
-                    <h3>Moments &amp; Memories</h3>
-                    <p>Photos from milestones, events, and the journey so far.</p>
-                </div>
-            </a>
-            <a href="achievements.html" class="explore-card explore-card--half" data-animate="fade-up" data-delay="0">
-                <span class="explore-label">Achievements</span>
-                <h3>Awards &amp; Achievements</h3>
-                <p>Academic excellence, leadership recognition, and community impact.</p>
-            </a>
-            <a href="contact.html" class="explore-card explore-card--half explore-card--accent" data-animate="fade-up" data-delay="80">
-                <span class="explore-label">Contact</span>
-                <h3>Let's Connect</h3>
-                <p>Have a project or idea in mind? Send me a message.</p>
-            </a>
+        <div class="feat-win is-entering">
+            <div class="feat-bar"><button type="button" class="feat-close" aria-label="Close featured project"></button>Featured project</div>
+            <img src="assets/cc/koala-park.jpg" alt="Cloud Control: Charity Koala in a park at night">
+            <div class="feat-body">
+                <div class="feat-tag">Featured</div>
+                <h2 class="feat-title">Cloud Control</h2>
+                <p class="feat-text">A six-episode health education game about vaping, built in TypeScript and played through Moodle.</p>
+                <a class="feat-btn" href="cloud-control-project.html" data-open-project data-title="Cloud Control">Open project</a>
             </div>
         </div>
     </section>
     </main>
+    <nav class="dock is-entering" aria-label="Dock">
+        <a href="#projects" class="dock-item dock-projects"><i class="fas fa-folder" aria-hidden="true"></i><span>Projects</span></a>
+        <a href="about-details.html" class="dock-item dock-about"><i class="fas fa-user" aria-hidden="true"></i><span>About</span></a>
+        <a href="contact.html" class="dock-item dock-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
+        <button type="button" class="dock-item dock-featured" aria-label="Featured project"><i class="fas fa-star" aria-hidden="true"></i><span>Featured</span></button>
+    </nav>
 
     <footer class="footer">
         <div class="container">
@@ -190,7 +107,7 @@
     </footer>
 
     <div class="corner-controls">
-        <button class="theme-toggle fullscreen-toggle" id="fullscreenToggle" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+        <button class="theme-toggle fullscreen-toggle" id="fullscreenToggle" aria-label="Enter fullscreen" hidden>
             <i class="fas fa-expand"></i>
             <i class="fas fa-compress"></i>
         </button>
@@ -200,10 +117,10 @@
             </button>
             <div class="palette-swatches" role="group" aria-label="Site colors">
                 <button type="button" class="palette-swatch" data-palette-choice="default" style="--swatch: #ffffff" aria-label="White"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="cream" style="--swatch: #ece6d4" aria-label="Cream"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="blue" style="--swatch: #004293" aria-label="Blue"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="green" style="--swatch: #015422" aria-label="Green"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="purple" style="--swatch: #36004e" aria-label="Purple"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="cream" style="--swatch: #fc7806" aria-label="Orange"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="blue" style="--swatch: #0a7aff" aria-label="Blue"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="green" style="--swatch: #9fd600" aria-label="Green"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="purple" style="--swatch: #d830f0" aria-label="Purple"></button>
             </div>
         </div>
     </div>
@@ -212,6 +129,6 @@
         <i class="fas fa-arrow-up"></i>
     </button>
 
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=108"></script>
 </body>
 </html>

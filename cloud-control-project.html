@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <script>if (/[?&]embed\b/.test(location.search)) document.documentElement.dataset.embed = ''; document.documentElement.dataset.theme = 'light'; try { var p = localStorage.getItem('palette'); if (/^(cream|blue|green|purple)$/.test(p)) document.documentElement.dataset.palette = p; } catch (e) {}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A six-episode health education game about vaping, built in TypeScript and played through Moodle.">
+    <title>Cloud Control | Health Education Game</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css?v=195">
+
+    <style>
+        :root {
+            --vr-accent: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10rem 2rem 6rem;
+            background: var(--primary);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .project-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            border-radius: var(--r-pill);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-title {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: clamp(2.75rem, 6.5vw, 4.5rem);
+            font-weight: 300;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            -webkit-text-fill-color: #ffffff;
+            line-height: 1.05;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.88);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+        }
+
+        .client-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .client-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: var(--r-lg);
+            border: none;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .client-badge i {
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-vr {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: var(--r-lg);
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-vr {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: none;
+        }
+
+        .btn-primary-vr:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+
+        .btn-secondary-vr {
+            background: transparent;
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-secondary-vr:hover {
+            border-color: var(--vr-accent);
+            color: var(--vr-accent);
+        }
+
+        /* Overview Section */
+        .overview-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .overview-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--r-lg);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--vr-accent);
+            box-shadow: 0 20px 40px -15px color-mix(in srgb, var(--primary) 20%, transparent);
+        }
+
+        .overview-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 20%, transparent), color-mix(in srgb, var(--primary) 20%, transparent));
+            border-radius: var(--r-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.75rem;
+            color: var(--vr-accent);
+        }
+
+        .overview-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .overview-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .stat-number-large {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 6rem 2rem;
+            background: var(--bg-secondary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--r-lg);
+            padding: 2.5rem;
+            display: flex;
+            gap: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--vr-accent);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), var(--primary));
+            border-radius: var(--r-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .feature-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .feature-content p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-list i {
+            color: var(--secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Tech Stack Section */
+        .tech-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--r-lg);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--primary) 15%, transparent);
+        }
+
+        .tech-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-secondary);
+            border-radius: var(--r-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.75rem;
+            color: var(--primary);
+        }
+
+        .tech-card h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .tech-card span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Process Section */
+        .process-section {
+            padding: 6rem 2rem;
+            background: var(--bg-secondary);
+        }
+
+        .process-timeline {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2rem;
+        }
+
+        /* line draws across, then each dot pops in and its card rises */
+        .process-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(2.1rem + 11px);
+            height: 3px;
+            border-radius: 3px;
+            background: var(--deco);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 1.8s ease-in-out;
+        }
+
+        .process-timeline.animated::before { transform: scaleX(1); }
+
+        .process-item {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .process-dot {
+            width: 25px;
+            height: 25px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            background: var(--deco);
+            border: 4px solid var(--bg-primary);
+            box-shadow: 0 0 0 2px var(--deco);
+            position: relative;
+            z-index: 1;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .process-item .process-content:not(#_) {
+            flex: 1;
+            padding: 1.75rem;
+            text-align: left;
+            opacity: 0;
+            translate: 0 16px;
+            transition: opacity 0.5s ease, translate 0.5s ease, transform 0.3s ease;
+        }
+
+        .process-timeline.animated .process-dot { transform: scale(1); }
+        .process-timeline.animated .process-content:not(#_) { opacity: 1; translate: 0 0; }
+
+        .process-item:nth-child(1) .process-dot { transition-delay: 0.3s; }
+        .process-item:nth-child(1) .process-content:not(#_) { transition-delay: 0.45s, 0.45s, 0s; }
+        .process-item:nth-child(2) .process-dot { transition-delay: 0.9s; }
+        .process-item:nth-child(2) .process-content:not(#_) { transition-delay: 1.05s, 1.05s, 0s; }
+        .process-item:nth-child(3) .process-dot { transition-delay: 1.5s; }
+        .process-item:nth-child(3) .process-content:not(#_) { transition-delay: 1.65s, 1.65s, 0s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .process-timeline::before,
+            .process-dot,
+            .process-item .process-content:not(#_) { transition: none !important; }
+            .process-timeline::before { transform: none; }
+            .process-dot { transform: none; }
+            .process-number { opacity: 1; transition: none; }
+            .process-item .process-content:not(#_) { opacity: 1; translate: none; }
+        }
+
+        .process-number {
+            font-family: 'Figtree', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.5rem;
+            height: 1.5rem;
+            margin-bottom: 0.6rem;
+            text-align: center;
+            color: var(--primary);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .process-timeline.animated .process-number { opacity: 1; }
+        .process-item:nth-child(1) .process-number { transition-delay: 0.3s; }
+        .process-item:nth-child(2) .process-number { transition-delay: 0.9s; }
+        .process-item:nth-child(3) .process-number { transition-delay: 1.5s; }
+
+        .process-content h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .process-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Gallery Section */
+        .gallery-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            aspect-ratio: 16/9;
+            background: var(--bg-card);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--vr-accent);
+            box-shadow: 0 20px 40px -15px color-mix(in srgb, var(--primary) 20%, transparent);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .gallery-caption {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Video Section */
+        .video-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 5%, transparent), color-mix(in srgb, var(--primary) 5%, transparent));
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .video-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.75rem 0.75rem 1.25rem;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .video-thumb {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #1a1a1a;
+        }
+
+        .video-thumb img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-play:not(#_) {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #fff;
+            color: var(--primary);
+            font-size: 1.1rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transform: translate(-50%, -50%);
+            transition: transform 0.3s var(--ease);
+        }
+
+        .video-play:not(#_) i { margin-left: 3px; color: var(--primary); }
+
+        .video-card:hover .video-play:not(#_),
+        .video-card:focus-visible .video-play:not(#_) { transform: translate(-50%, -50%) scale(1.1); }
+
+        /* video pop-up: plays the YouTube video over the page */
+        .video-dialog { width: min(1000px, 94vw); overflow: hidden; background: #000; }
+        .video-dialog .work-panel { padding: 3.75rem 0 0; }
+        .video-dialog .work-close { top: 0.5rem; right: 0.5rem; width: 40px; height: 40px; }
+        .video-embed { aspect-ratio: 16 / 9; max-height: calc(90vh - 3.75rem); background: #000; }
+        .video-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+        .image-nav { position: absolute; top: calc(50% + 1.875rem); z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #1a1a1a; font-size: 1.1rem; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.15); transform: translateY(-50%); }
+        .image-nav.prev { left: 1rem; }
+        .image-nav.next { right: 1rem; }
+        .image-dialog img { display: block; width: 100%; max-height: calc(90vh - 3.75rem); object-fit: contain; background: #000; }
+
+        /* first thumbnail has black side bars: zoom past them */
+        .video-thumb.is-zoomed img { transform: scale(1.33); }
+
+        .video-info {
+            padding: 0 0.5rem;
+        }
+
+        .video-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-info p {
+            font-size: 0.9rem;
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 6rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .result-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--r-lg);
+            padding: 2.5rem 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px -15px color-mix(in srgb, var(--primary) 20%, transparent);
+        }
+
+        .result-number {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .result-sub { margin: 0.35rem 0 0; font-size: 0.9rem; }
+        .result-number:has(.result-logo) { display: flex; align-items: center; justify-content: center; height: 1.65em; }
+        .result-logo { display: block; height: 64%; width: auto; max-width: 100%; }
+        .results-note { max-width: 720px; margin: 2rem auto 0; color: var(--text-secondary); line-height: 1.8; }
+
+        /* Project Navigation */
+        .project-nav {
+            padding: 3rem 2rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-project {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+        }
+
+        .nav-project:hover {
+            color: var(--primary);
+        }
+
+        .nav-project span {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: clamp(2.25rem, 8vw, 3rem);
+            }
+
+            .overview-grid,
+            .tech-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .features-grid,
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 6rem 1.5rem 3rem;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .overview-grid,
+            .tech-grid,
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-timeline {
+                grid-template-columns: 1fr;
+            }
+
+            .process-timeline::before {
+                left: 11px;
+                right: auto;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                height: auto;
+                transform: scaleY(0);
+                transform-origin: top;
+            }
+
+            .process-timeline.animated::before { transform: scaleY(1); }
+
+            .process-item {
+                display: grid;
+                grid-template-columns: 25px 1fr;
+                column-gap: 1.25rem;
+            }
+
+            .process-number {
+                grid-column: 2;
+                text-align: left;
+            }
+
+            .process-dot {
+                grid-column: 1;
+                grid-row: 2;
+                margin: 1.5rem 0 0;
+            }
+
+            .process-item .process-content:not(#_) {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .client-logos {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .project-nav-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .features-grid {
+                gap: 1.5rem;
+            }
+
+            .feature-card {
+                flex-direction: column;
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-description {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.75rem;
+            }
+
+            .stat-number-large {
+                font-size: 2.5rem;
+            }
+
+            .process-item .process-content:not(#_) {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Animation */
+        [data-animate] {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        [data-animate].animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ---------- Match the homepage: white header, Figtree, photo-frame cards ---------- */
+        .hero-section {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .hero-section .hero-title,
+        .hero-section .hero-subtitle,
+        .hero-section .hero-description {
+            font-family: 'Figtree', 'Source Sans 3', sans-serif;
+        }
+
+        .hero-section .hero-title {
+            font-size: clamp(2.5rem, 4vw, 3.25rem);
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            color: var(--text-primary);
+            -webkit-text-fill-color: var(--text-primary);
+        }
+
+        .hero-section .hero-subtitle {
+            max-width: none;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-section .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .hero-section .project-badge {
+            padding: 0;
+            background: none;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+        }
+
+        .hero-section .client-badge {
+            background: var(--photo-plate);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .hero-section .project-badge i,
+        .hero-section .client-badge i { color: var(--primary); }
+
+        /* partner logos */
+        .hero-section .client-logos { gap: clamp(2rem, 6vw, 4rem); margin: 0 0 3rem; }
+        .hero-section .client-logo {
+            display: block;
+            width: auto;
+            height: clamp(36px, 5vw, 52px);
+        }
+
+        /* 8 scenes */
+        .scenes-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .scenes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 2rem;
+            padding: 7px 0 0 7px;
+        }
+
+        .scene-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.75rem 0.75rem 1.25rem;
+        }
+
+        .scene-img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .scene-caption {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 0.5rem;
+        }
+
+        .scene-number {
+            flex-shrink: 0;
+            color: var(--primary);
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .scene-card h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 900px) {
+            .scenes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* user quotes */
+        .quotes-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .quotes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            gap: 2rem;
+            padding: 7px 0 0 7px;
+        }
+
+        .quote-card {
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .quote-card blockquote {
+            margin: 0 0 1.25rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #1a1a1a;
+        }
+
+        .quote-card figcaption strong {
+            display: block;
+            color: #1a1a1a;
+        }
+
+        .quote-card figcaption span {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .quotes-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        /* every section on a white background, like the homepage */
+        :is(.overview-section, .features-section, .tech-section, .process-section, .gallery-section, .video-section, .results-section) {
+            background: var(--bg-primary);
+        }
+
+        /* cards: light card on a coloured layer, like the homepage */
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) {
+            position: relative;
+            z-index: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            transition: transform 0.3s var(--ease);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::before,
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--r-md);
+            transition: transform 0.3s var(--ease);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::before {
+            z-index: -2;
+            background: var(--deco);
+            transform: translate(-7px, -7px);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::after {
+            z-index: -1;
+            background: var(--photo-plate);
+            box-shadow: 0 0 0 4px var(--bg-primary);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_):hover {
+            transform: translate(-7px, -7px);
+            box-shadow: none;
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_):hover::before {
+            transform: translate(0, 0);
+        }
+
+        /* gallery pictures: same photo frame as the cards */
+        .gallery-item:not(#_) {
+            z-index: 0;
+            overflow: visible;
+            border: 0;
+            border-radius: var(--r-md);
+            background: transparent;
+            box-shadow: none;
+            transition: transform 0.3s var(--ease);
+        }
+
+        .gallery-item:not(#_)::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: var(--r-md);
+            background: var(--deco);
+            transform: translate(-7px, -7px);
+            transition: transform 0.3s var(--ease);
+        }
+
+        .gallery-item:not(#_) img {
+            display: block;
+            border-radius: var(--r-md);
+            box-shadow: 0 0 0 4px var(--bg-primary);
+        }
+
+        .gallery-item:not(#_) .gallery-overlay { border-radius: var(--r-md); }
+        .gallery-item:not(#_):hover { transform: translate(-7px, -7px); box-shadow: none; }
+        .gallery-item:not(#_):hover::before { transform: translate(0, 0); }
+        .gallery-item:not(#_):hover img { transform: none; }
+
+        /* light cards stay light in every theme, so keep their text dark */
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) :is(h3, h4) { color: #1a1a1a; }
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) :is(p, li, span, .result-label) { color: #444444; }
+
+        /* Cloud Control page */
+        .cc-hero-img { display: block; width: 100%; max-width: 760px; margin: 0 auto; border-radius: var(--r-md); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9); }
+        .ep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ep-card { padding: 1.5rem 1.5rem 1.75rem; }
+        .ep-card .scene-caption { align-items: flex-start; }
+        .ep-date { display: block; margin-top: 0.35rem; font-size: 0.95rem; color: var(--text-muted); }
+        @media (max-width: 520px) { .ep-grid { grid-template-columns: minmax(0, 1fr); } }
+        @media (min-width: 769px) { .process-timeline { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; } }
+        .process-item:nth-child(4) .process-dot, .process-item:nth-child(4) .process-number { transition-delay: 2.1s; }
+        .process-item:nth-child(4) .process-content:not(#_) { transition-delay: 2.25s, 2.25s, 0s; }
+        .process-item:nth-child(5) .process-dot, .process-item:nth-child(5) .process-number { transition-delay: 2.7s; }
+        .process-item:nth-child(5) .process-content:not(#_) { transition-delay: 2.85s, 2.85s, 0s; }
+    </style>
+
+
+</head>
+<body class="hero-light">
+    <div class="bg-pattern"></div>
+    <div class="bg-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-mark">TH</span>
+                <span class="logo-text">Tamim</span>
+            </a>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="about-details.html" class="nav-link">About</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="hamburger" id="hamburger" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="project-badge">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Featured Project</span>
+                </div>
+
+                <h1 class="hero-title">Cloud Control</h1>
+                <p class="hero-description">
+                    A six-episode health education game about vaping, built in TypeScript and played through Moodle.
+                </p>
+
+                <img src="assets/cc/koala-park.jpg" alt="Cloud Control: Charity Koala in a park at night" class="cc-hero-img">
+            </div>
+        </section>
+
+        <!-- Overview Section -->
+        <section class="overview-section">
+            <div class="section-header">
+                <span class="section-tag" style="color: var(--vr-accent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent);">Project Overview</span>
+                <h2 class="section-title">Key Project Metrics</h2>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-card" data-animate="fade-up">
+                    <div class="stat-number-large">About 1,600</div>
+                    <h3>Real Users</h3>
+                </div>
+
+                <div class="overview-card" data-animate="fade-up" data-delay="100">
+                    <div class="stat-number-large">360</div>
+                    <h3>Episode Finishes</h3>
+                </div>
+
+                <div class="overview-card" data-animate="fade-up" data-delay="200">
+                    <div class="stat-number-large">63%</div>
+                    <h3>Engagement Rate</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Episodes Section -->
+        <section class="scenes-section">
+            <div class="section-header">
+                <span class="section-tag">The Episodes</span>
+                <h2 class="section-title">6 Episodes</h2>
+            </div>
+
+            <div class="scenes-grid ep-grid">
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="0">
+                    <div class="scene-caption">
+                        <span class="scene-number">1</span>
+                        <div><h3>Sick Nic</h3><span class="ep-date">Released 28 Sep 2026</span></div>
+                    </div>
+                </div>
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="100">
+                    <div class="scene-caption">
+                        <span class="scene-number">2</span>
+                        <div><h3>Flash Point</h3><span class="ep-date">Released 12 Oct 2026</span></div>
+                    </div>
+                </div>
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="200">
+                    <div class="scene-caption">
+                        <span class="scene-number">3</span>
+                        <div><h3>Chemical Romance</h3><span class="ep-date">Released 26 Oct 2026</span></div>
+                    </div>
+                </div>
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="0">
+                    <div class="scene-caption">
+                        <span class="scene-number">4</span>
+                        <div><h3>Landfill Empire</h3><span class="ep-date">Released 9 Nov 2026</span></div>
+                    </div>
+                </div>
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="100">
+                    <div class="scene-caption">
+                        <span class="scene-number">5</span>
+                        <div><h3>Cloud Cleanse</h3><span class="ep-date">Released 23 Nov 2026</span></div>
+                    </div>
+                </div>
+                <div class="scene-card ep-card" data-animate="fade-up" data-delay="200">
+                    <div class="scene-caption">
+                        <span class="scene-number">6</span>
+                        <div><h3>The Syndicate</h3><span class="ep-date">Released 15 Dec 2026</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="section-header">
+                <span class="section-tag" style="color: var(--vr-accent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent);">Features</span>
+                <h2 class="section-title">Game Features</h2>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card" data-animate="fade-up" data-delay="0">
+                    <div class="feature-content">
+                        <h3>Dialogue and Branching Stories</h3>
+                        <p>A dialogue engine with branching storylines, built once and reused across every episode.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card" data-animate="fade-up" data-delay="100">
+                    <div class="feature-content">
+                        <h3>10+ Mini-Games</h3>
+                        <p>More than 10 mini-games, including puzzle, chase and platform games.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card" data-animate="fade-up" data-delay="200">
+                    <div class="feature-content">
+                        <h3>Plays on Any Device</h3>
+                        <p>Runs on desktop, tablet and phone, with responsive layouts and device-specific controls.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card" data-animate="fade-up" data-delay="300">
+                    <div class="feature-content">
+                        <h3>Built for Non-Gamers</h3>
+                        <p>Intuitive controls, readable text and less visual discomfort, for players with little gaming experience.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack Section -->
+        <section class="tech-section">
+            <div class="section-header">
+                <span class="section-tag" style="color: var(--vr-accent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent);">Technology Stack</span>
+                <h2 class="section-title">Tools & Technologies</h2>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-card" data-animate="fade-up" data-delay="0">
+                    <h4>TypeScript</h4>
+                    <span>Programming</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="100">
+                    <h4>Mattercraft</h4>
+                    <span>Game Platform</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="200">
+                    <h4>Moodle</h4>
+                    <span>Delivery</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="300">
+                    <h4>Google Analytics</h4>
+                    <span>Tracking</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="400">
+                    <h4>Piskel</h4>
+                    <span>Pixel Art</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="500">
+                    <h4>Adobe Photoshop</h4>
+                    <span>Graphics</span>
+                </div>
+
+                <div class="tech-card" data-animate="fade-up" data-delay="600">
+                    <h4>Adobe Premiere Pro</h4>
+                    <span>Video</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Section -->
+        <section class="process-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag" style="color: var(--vr-accent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent);">Development Process</span>
+                    <h2 class="section-title">How It Was Built</h2>
+                </div>
+
+                <div class="process-timeline" data-animate>
+                    <div class="process-item">
+                        <div class="process-number">From Aug 2025</div>
+                        <div class="process-dot"></div>
+                        <div class="process-content">
+                            <h3>Research</h3>
+                            <p>Researched gamification and chose the platform.</p>
+                        </div>
+                    </div>
+
+                    <div class="process-item">
+                        <div class="process-number">&nbsp;</div>
+                        <div class="process-dot"></div>
+                        <div class="process-content">
+                            <h3>Prototype</h3>
+                            <p>Built the first prototype and the initial version.</p>
+                        </div>
+                    </div>
+
+                    <div class="process-item">
+                        <div class="process-number">From Apr 2026</div>
+                        <div class="process-dot"></div>
+                        <div class="process-content">
+                            <h3>Lead Developer</h3>
+                            <p>Built the episodes, more than 10 mini-games and the shared framework.</p>
+                        </div>
+                    </div>
+
+                    <div class="process-item">
+                        <div class="process-number">28 Sep 2026</div>
+                        <div class="process-dot"></div>
+                        <div class="process-content">
+                            <h3>Launch</h3>
+                            <p>Released Episode 1 through Moodle and launched the game at two campuses.</p>
+                        </div>
+                    </div>
+
+                    <div class="process-item">
+                        <div class="process-number">15 to 18 Dec 2026</div>
+                        <div class="process-dot"></div>
+                        <div class="process-content">
+                            <h3>Final Episode</h3>
+                            <p>Released The Syndicate and finished the project.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-nav">
+            <div class="project-nav-content">
+                <a href="vr-project.html" class="nav-project" style="flex-direction: row-reverse; margin-left: auto;">
+                    <div style="text-align: right;">
+                        <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Next</span>
+                        <span>Beyond the Vape</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-copyright">&copy; 2026 Tamim. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="corner-controls">
+        <button class="theme-toggle fullscreen-toggle" id="fullscreenToggle" aria-label="Enter fullscreen" hidden>
+            <i class="fas fa-expand"></i>
+            <i class="fas fa-compress"></i>
+        </button>
+        <div class="palette" id="palette">
+            <button type="button" class="palette-toggle" id="paletteToggle" aria-label="Change site colors" aria-expanded="false">
+                <i class="fas fa-palette"></i>
+            </button>
+            <div class="palette-swatches" role="group" aria-label="Site colors">
+                <button type="button" class="palette-swatch" data-palette-choice="default" style="--swatch: #ffffff" aria-label="White"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="cream" style="--swatch: #fc7806" aria-label="Orange"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="blue" style="--swatch: #0a7aff" aria-label="Blue"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="green" style="--swatch: #9fd600" aria-label="Green"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="purple" style="--swatch: #d830f0" aria-label="Purple"></button>
+            </div>
+        </div>
+    </div>
+
+    <dialog class="work-dialog video-dialog" id="videoDialog" aria-label="Video">
+        <div class="work-panel">
+            <button type="button" class="work-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+            <div class="video-embed"><iframe title="Video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        </div>
+    </dialog>
+
+    <dialog class="work-dialog video-dialog image-dialog" id="imageDialog" aria-label="Image">
+        <div class="work-panel">
+            <button type="button" class="work-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+            <button type="button" class="image-nav prev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+            <img src="" alt="">
+            <button type="button" class="image-nav next" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </dialog>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="script.js?v=108"></script>
+    <script>
+
+        // Video pop-up: play the video here instead of opening YouTube
+        (function () {
+            const dialog = document.getElementById('videoDialog');
+            const frame = dialog.querySelector('iframe');
+
+            document.addEventListener('click', (e) => {
+                const card = e.target.closest('.video-card[data-video]');
+                if (card) {
+                    // keep Ctrl/Cmd/Shift-click opening YouTube in a new tab
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    // YouTube refuses embeds without a website address (Error 153), so local files open YouTube instead
+                    if (location.protocol === 'file:') return;
+                    e.preventDefault();
+                    frame.title = card.querySelector('h3').textContent;
+                    frame.src = `https://www.youtube-nocookie.com/embed/${card.dataset.video}?autoplay=1&rel=0`;
+                    dialog.showModal();
+                    return;
+                }
+                if (e.target === dialog || e.target.closest('#videoDialog .work-close')) dialog.close();
+            });
+
+            // stop the video when the pop-up closes
+            dialog.addEventListener('close', () => { frame.src = 'about:blank'; });
+        })();
+
+        // Gallery pop-up: show the screenshot here
+        (function () {
+            const dialog = document.getElementById('imageDialog');
+            const big = dialog.querySelector('img');
+
+            const imgs = [...document.querySelectorAll('.gallery-item img')];
+            let current = 0;
+
+            function show(i) {
+                current = (i + imgs.length) % imgs.length;
+                big.src = imgs[current].src;
+                big.alt = imgs[current].alt;
+            }
+
+            imgs.forEach((img, i) => {
+                img.closest('.gallery-item').addEventListener('click', () => {
+                    show(i);
+                    dialog.showModal();
+                });
+            });
+            dialog.addEventListener('click', (e) => {
+                if (e.target.closest('.image-nav.prev')) show(current - 1);
+                else if (e.target.closest('.image-nav.next')) show(current + 1);
+                else if (e.target === dialog || e.target.closest('.work-close')) dialog.close();
+            });
+        })();
+    </script>
+</body>
+</html>

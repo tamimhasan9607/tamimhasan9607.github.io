@@ -2,9 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <script>document.documentElement.dataset.theme = 'light'; try { var p = localStorage.getItem('palette'); if (/^(cream|blue|green|purple)$/.test(p)) document.documentElement.dataset.palette = p; } catch (e) {}</script>
+    <script>if (/[?&]embed\b/.test(location.search)) document.documentElement.dataset.embed = ''; document.documentElement.dataset.theme = 'light'; try { var p = localStorage.getItem('palette'); if (/^(cream|blue|green|purple)$/.test(p)) document.documentElement.dataset.palette = p; } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="An immersive educational VR experience developed to raise awareness about vaping using Meta Quest 3, Unity, and Blender.">
+    <meta name="description" content="A virtual reality experience that shows young adults how vaping harms the body. Built for Meta Quest 3 with Unity and Blender.">
     <title>Beyond the Vape | VicHealth Anti-Vaping VR Project</title>
 
     <!-- Favicon -->
@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=36">
+    <link rel="stylesheet" href="styles.css?v=195">
 
     <style>
         :root {
@@ -354,69 +354,97 @@
         }
 
         .process-timeline {
-            max-width: 800px;
+            max-width: 1100px;
             margin: 0 auto;
             position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2rem;
         }
 
+        /* line draws across, then each dot pops in and its card rises */
         .process-timeline::before {
             content: '';
             position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 100%;
-            background: linear-gradient(to bottom, var(--vr-accent), var(--primary));
+            left: 0;
+            right: 0;
+            top: calc(2.1rem + 11px);
+            height: 3px;
+            border-radius: 3px;
+            background: var(--deco);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 1.8s ease-in-out;
         }
+
+        .process-timeline.animated::before { transform: scaleX(1); }
 
         .process-item {
             display: flex;
-            justify-content: center;
-            margin-bottom: 3rem;
+            flex-direction: column;
             position: relative;
-        }
-
-        .process-content {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--r-lg);
-            padding: 1.75rem;
-            width: 45%;
-            position: relative;
-        }
-
-        .process-item:nth-child(odd) .process-content {
-            margin-right: auto;
-            margin-left: 0;
-            text-align: right;
-        }
-
-        .process-item:nth-child(even) .process-content {
-            margin-left: auto;
-            margin-right: 0;
-            text-align: left;
         }
 
         .process-dot {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 24px;
-            height: 24px;
-            background: linear-gradient(135deg, var(--vr-accent), var(--primary));
-            border-radius: var(--r-pill);
-            border: 4px solid var(--bg-secondary);
-            top: 1.5rem;
-            z-index: 2;
+            width: 25px;
+            height: 25px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            background: var(--deco);
+            border: 4px solid var(--bg-primary);
+            box-shadow: 0 0 0 2px var(--deco);
+            position: relative;
+            z-index: 1;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .process-item .process-content:not(#_) {
+            flex: 1;
+            padding: 1.75rem;
+            text-align: left;
+            opacity: 0;
+            translate: 0 16px;
+            transition: opacity 0.5s ease, translate 0.5s ease, transform 0.3s ease;
+        }
+
+        .process-timeline.animated .process-dot { transform: scale(1); }
+        .process-timeline.animated .process-content:not(#_) { opacity: 1; translate: 0 0; }
+
+        .process-item:nth-child(1) .process-dot { transition-delay: 0.3s; }
+        .process-item:nth-child(1) .process-content:not(#_) { transition-delay: 0.45s, 0.45s, 0s; }
+        .process-item:nth-child(2) .process-dot { transition-delay: 0.9s; }
+        .process-item:nth-child(2) .process-content:not(#_) { transition-delay: 1.05s, 1.05s, 0s; }
+        .process-item:nth-child(3) .process-dot { transition-delay: 1.5s; }
+        .process-item:nth-child(3) .process-content:not(#_) { transition-delay: 1.65s, 1.65s, 0s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .process-timeline::before,
+            .process-dot,
+            .process-item .process-content:not(#_) { transition: none !important; }
+            .process-timeline::before { transform: none; }
+            .process-dot { transform: none; }
+            .process-number { opacity: 1; transition: none; }
+            .process-item .process-content:not(#_) { opacity: 1; translate: none; }
         }
 
         .process-number {
-            font-family: 'Source Sans 3', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--vr-accent);
-            margin-bottom: 0.5rem;
+            font-family: 'Figtree', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.5rem;
+            height: 1.5rem;
+            margin-bottom: 0.6rem;
+            text-align: center;
+            color: var(--primary);
+            opacity: 0;
+            transition: opacity 0.4s ease;
         }
+
+        .process-timeline.animated .process-number { opacity: 1; }
+        .process-item:nth-child(1) .process-number { transition-delay: 0.3s; }
+        .process-item:nth-child(2) .process-number { transition-delay: 0.9s; }
+        .process-item:nth-child(3) .process-number { transition-delay: 1.5s; }
 
         .process-content h3 {
             font-size: 1.15rem;
@@ -500,49 +528,82 @@
 
         .video-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 2rem;
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 0 auto;
         }
 
         .video-card {
-            background: var(--bg-card);
-            border-radius: var(--r-lg);
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.75rem 0.75rem 1.25rem;
+            color: inherit;
+            text-decoration: none;
         }
 
-        .video-wrapper {
+        .video-thumb {
             position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
             overflow: hidden;
-            background: var(--bg-secondary);
+            background: #1a1a1a;
         }
 
-        .video-wrapper iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
+        .video-thumb img {
+            display: block;
             width: 100%;
             height: 100%;
-            border: none;
+            object-fit: cover;
         }
 
+        .video-play:not(#_) {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #fff;
+            color: var(--primary);
+            font-size: 1.1rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transform: translate(-50%, -50%);
+            transition: transform 0.3s var(--ease);
+        }
+
+        .video-play:not(#_) i { margin-left: 3px; color: var(--primary); }
+
+        .video-card:hover .video-play:not(#_),
+        .video-card:focus-visible .video-play:not(#_) { transform: translate(-50%, -50%) scale(1.1); }
+
+        /* video pop-up: plays the YouTube video over the page */
+        .video-dialog { width: min(1000px, 94vw); overflow: hidden; background: #000; }
+        .video-dialog .work-panel { padding: 3.75rem 0 0; }
+        .video-dialog .work-close { top: 0.5rem; right: 0.5rem; width: 40px; height: 40px; }
+        .video-embed { aspect-ratio: 16 / 9; max-height: calc(90vh - 3.75rem); background: #000; }
+        .video-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+        .image-nav { position: absolute; top: calc(50% + 1.875rem); z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #1a1a1a; font-size: 1.1rem; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.15); transform: translateY(-50%); }
+        .image-nav.prev { left: 1rem; }
+        .image-nav.next { right: 1rem; }
+        .image-dialog img { display: block; width: 100%; max-height: calc(90vh - 3.75rem); object-fit: contain; background: #000; }
+
+        /* first thumbnail has black side bars: zoom past them */
+        .video-thumb.is-zoomed img { transform: scale(1.33); }
+
         .video-info {
-            padding: 1.5rem;
+            padding: 0 0.5rem;
         }
 
         .video-info h3 {
             font-size: 1.1rem;
             margin-bottom: 0.5rem;
-            color: var(--text-primary);
         }
 
         .video-info p {
-            color: var(--text-muted);
             font-size: 0.9rem;
         }
 
@@ -588,6 +649,11 @@
             font-weight: 600;
             font-size: 1rem;
         }
+
+        .result-sub { margin: 0.35rem 0 0; font-size: 0.9rem; }
+        .result-number:has(.result-logo) { display: flex; align-items: center; justify-content: center; height: 1.65em; }
+        .result-logo { display: block; height: 64%; width: auto; max-width: 100%; }
+        .results-note { max-width: 720px; margin: 2rem auto 0; color: var(--text-secondary); line-height: 1.8; }
 
         /* Project Navigation */
         .project-nav {
@@ -666,18 +732,43 @@
                 grid-template-columns: 1fr;
             }
 
+            .process-timeline {
+                grid-template-columns: 1fr;
+            }
+
             .process-timeline::before {
-                left: 30px;
+                left: 11px;
+                right: auto;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                height: auto;
+                transform: scaleY(0);
+                transform-origin: top;
+            }
+
+            .process-timeline.animated::before { transform: scaleY(1); }
+
+            .process-item {
+                display: grid;
+                grid-template-columns: 25px 1fr;
+                column-gap: 1.25rem;
+            }
+
+            .process-number {
+                grid-column: 2;
+                text-align: left;
             }
 
             .process-dot {
-                left: 30px;
+                grid-column: 1;
+                grid-row: 2;
+                margin: 1.5rem 0 0;
             }
 
-            .process-content {
-                width: calc(100% - 80px);
-                margin-left: 80px !important;
-                text-align: left !important;
+            .process-item .process-content:not(#_) {
+                grid-column: 2;
+                grid-row: 2;
             }
 
             .gallery-grid {
@@ -722,20 +813,8 @@
                 font-size: 2.5rem;
             }
 
-            .process-content {
-                width: calc(100% - 60px);
-                margin-left: 60px !important;
+            .process-item .process-content:not(#_) {
                 padding: 1.25rem;
-            }
-
-            .process-timeline::before {
-                left: 20px;
-            }
-
-            .process-dot {
-                left: 20px;
-                width: 20px;
-                height: 20px;
             }
         }
 
@@ -750,11 +829,244 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        /* ---------- Match the homepage: white header, Figtree, photo-frame cards ---------- */
+        .hero-section {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .hero-section .hero-title,
+        .hero-section .hero-subtitle,
+        .hero-section .hero-description {
+            font-family: 'Figtree', 'Source Sans 3', sans-serif;
+        }
+
+        .hero-section .hero-title {
+            font-size: clamp(2.5rem, 4vw, 3.25rem);
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            color: var(--text-primary);
+            -webkit-text-fill-color: var(--text-primary);
+        }
+
+        .hero-section .hero-subtitle {
+            max-width: none;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-section .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .hero-section .project-badge {
+            padding: 0;
+            background: none;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+        }
+
+        .hero-section .client-badge {
+            background: var(--photo-plate);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .hero-section .project-badge i,
+        .hero-section .client-badge i { color: var(--primary); }
+
+        /* partner logos */
+        .hero-section .client-logos { gap: clamp(2rem, 6vw, 4rem); margin: 0 0 3rem; }
+        .hero-section .client-logo {
+            display: block;
+            width: auto;
+            height: clamp(36px, 5vw, 52px);
+        }
+
+        /* 8 scenes */
+        .scenes-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .scenes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 2rem;
+            padding: 7px 0 0 7px;
+        }
+
+        .scene-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.75rem 0.75rem 1.25rem;
+        }
+
+        .scene-img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .scene-caption {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 0.5rem;
+        }
+
+        .scene-number {
+            flex-shrink: 0;
+            color: var(--primary);
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .scene-card h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 900px) {
+            .scenes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* user quotes */
+        .quotes-section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .quotes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            gap: 2rem;
+            padding: 7px 0 0 7px;
+        }
+
+        .quote-card {
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .quote-card blockquote {
+            margin: 0 0 1.25rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #1a1a1a;
+        }
+
+        .quote-card figcaption strong {
+            display: block;
+            color: #1a1a1a;
+        }
+
+        .quote-card figcaption span {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .quotes-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        /* every section on a white background, like the homepage */
+        :is(.overview-section, .features-section, .tech-section, .process-section, .gallery-section, .video-section, .results-section) {
+            background: var(--bg-primary);
+        }
+
+        /* cards: light card on a coloured layer, like the homepage */
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) {
+            position: relative;
+            z-index: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            transition: transform 0.3s var(--ease);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::before,
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--r-md);
+            transition: transform 0.3s var(--ease);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::before {
+            z-index: -2;
+            background: var(--deco);
+            transform: translate(-7px, -7px);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_)::after {
+            z-index: -1;
+            background: var(--photo-plate);
+            box-shadow: 0 0 0 4px var(--bg-primary);
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_):hover {
+            transform: translate(-7px, -7px);
+            box-shadow: none;
+        }
+
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_):hover::before {
+            transform: translate(0, 0);
+        }
+
+        /* gallery pictures: same photo frame as the cards */
+        .gallery-item:not(#_) {
+            z-index: 0;
+            overflow: visible;
+            border: 0;
+            border-radius: var(--r-md);
+            background: transparent;
+            box-shadow: none;
+            transition: transform 0.3s var(--ease);
+        }
+
+        .gallery-item:not(#_)::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: var(--r-md);
+            background: var(--deco);
+            transform: translate(-7px, -7px);
+            transition: transform 0.3s var(--ease);
+        }
+
+        .gallery-item:not(#_) img {
+            display: block;
+            border-radius: var(--r-md);
+            box-shadow: 0 0 0 4px var(--bg-primary);
+        }
+
+        .gallery-item:not(#_) .gallery-overlay { border-radius: var(--r-md); }
+        .gallery-item:not(#_):hover { transform: translate(-7px, -7px); box-shadow: none; }
+        .gallery-item:not(#_):hover::before { transform: translate(0, 0); }
+        .gallery-item:not(#_):hover img { transform: none; }
+
+        /* light cards stay light in every theme, so keep their text dark */
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) :is(h3, h4) { color: #1a1a1a; }
+        :is(.overview-card, .feature-card, .tech-card, .process-content, .result-item, .scene-card, .quote-card, .video-card):not(#_) :is(p, li, span, .result-label) { color: #444444; }
     </style>
 
 
 </head>
-<body class="has-hero-band">
+<body class="hero-light">
     <div class="bg-pattern"></div>
     <div class="bg-gradient"></div>
 
@@ -769,7 +1081,6 @@
             <ul class="nav-menu" id="navMenu">
                 <li><a href="index.html" class="nav-link">Home</a></li>
                 <li><a href="about-details.html" class="nav-link">About</a></li>
-                <li><a href="projects.html" class="nav-link active">Showcase</a></li>
                 <li><a href="contact.html" class="nav-link">Contact</a></li>
             </ul>
 
@@ -788,17 +1099,19 @@
             <div class="hero-content">
                 <div class="project-badge">
                     <i class="fas fa-vr-cardboard"></i>
-                    <span>Featured VR Project</span>
+                    <span>Featured Project</span>
                 </div>
 
                 <h1 class="hero-title">Beyond the Vape</h1>
-                <p class="hero-subtitle">An Anti-Vaping VR Experience</p>
+                <p class="hero-subtitle">An Anti-Vaping Virtual Reality (VR) Experience</p>
                 <p class="hero-description">
-                    An immersive educational VR experience developed to raise awareness about vaping 
-                    using Meta Quest 3, Unity, and Blender. Created as part of Federation University's 
-                    Student Wellbeing initiative to reduce vaping among students aged 17-30 through 
-                    engaging, game-based learning.
+                    A virtual reality experience that shows young adults how vaping harms the body. Funded by VicHealth and built with Unity and Blender for Meta Quest 2 and 3, as part of Federation University's Student Wellbeing initiative, to help reduce vaping among young people aged 17 to 30.
                 </p>
+
+                <div class="client-logos">
+                    <img src="assets/vichealth-logo.png" alt="VicHealth" class="client-logo">
+                    <img src="assets/federation-uni-logo.png" alt="Federation University Australia" class="client-logo">
+                </div>
 
                 <div class="cta-group">
                     <a href="#demo" class="btn-vr btn-primary-vr">
@@ -809,17 +1122,6 @@
                         <i class="fab fa-github"></i>
                         <span>View on GitHub</span>
                     </a>
-                </div>
-
-                <div class="client-logos">
-                    <div class="client-badge">
-                        <i class="fas fa-heartbeat"></i>
-                        <span>VicHealth</span>
-                    </div>
-                    <div class="client-badge">
-                        <i class="fas fa-university"></i>
-                        <span>Federation University Australia</span>
-                    </div>
                 </div>
             </div>
         </section>
@@ -833,21 +1135,88 @@
 
             <div class="overview-grid">
                 <div class="overview-card" data-animate="fade-up">
-                    <div class="stat-number-large">600+</div>
-                    <h3>Development Hours</h3>
-                    <p>Invested over ~600 hours across 3 agile sprints to deliver a polished, production-ready VR application.</p>
+                    <div class="stat-number-large">595</div>
+                    <h3>Hours I Contributed</h3>
+                    <p>Across 3 agile sprints, from early research to the final build.</p>
                 </div>
 
                 <div class="overview-card" data-animate="fade-up" data-delay="100">
                     <div class="stat-number-large">8</div>
-                    <h3>Minutes Experience</h3>
-                    <p>An immersive 8-minute interactive journey through the dangers and consequences of vaping.</p>
+                    <h3>Minutes to Play</h3>
+                    <p>About 8 minutes from start to finish.</p>
                 </div>
 
                 <div class="overview-card" data-animate="fade-up" data-delay="200">
-                    <div class="stat-number-large">17-30</div>
-                    <h3>Target Age Group</h3>
-                    <p>Specifically designed for university students and young adults to maximize impact and relevance.</p>
+                    <div class="stat-number-large">5</div>
+                    <h3>Days of Live Testing</h3>
+                    <p>Tested with students and staff over 3 days at Federation University Open Day and 2 days at a Fed Wellbeing and VicHealth event.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scenes Section -->
+        <section class="scenes-section">
+            <div class="section-header">
+                <span class="section-tag">The Journey</span>
+                <h2 class="section-title">8 Scenes, Start to Finish</h2>
+            </div>
+
+            <div class="scenes-grid">
+                <div class="scene-card" data-animate="fade-up" data-delay="0">
+                    <img src="assets/scenes/main-menu.jpg" alt="Main Menu scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">1</span>
+                        <h3>Main Menu</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="100">
+                    <img src="assets/scenes/introduction.jpg" alt="Introduction scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">2</span>
+                        <h3>Introduction</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="200">
+                    <img src="assets/scenes/vape-world.jpg" alt="Vape World scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">3</span>
+                        <h3>Vape World</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="300">
+                    <img src="assets/scenes/vape-store.jpg" alt="Vape Store scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">4</span>
+                        <h3>Vape Store</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="0">
+                    <img src="assets/scenes/lungs.jpg" alt="Inside the Lungs scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">5</span>
+                        <h3>Inside the Lungs</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="100">
+                    <img src="assets/scenes/heart.jpg" alt="Inside the Heart scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">6</span>
+                        <h3>Inside the Heart</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="200">
+                    <img src="assets/scenes/brain.jpg" alt="Inside the Brain scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">7</span>
+                        <h3>Inside the Brain</h3>
+                    </div>
+                </div>
+                <div class="scene-card" data-animate="fade-up" data-delay="300">
+                    <img src="assets/scenes/vape-free-future.jpg" alt="A Vape-Free Future scene" class="scene-img" loading="lazy">
+                    <div class="scene-caption">
+                        <span class="scene-number">8</span>
+                        <h3>A Vape-Free Future</h3>
+                    </div>
                 </div>
             </div>
         </section>
@@ -863,11 +1232,11 @@
                 <div class="feature-card" data-animate="fade-up">
                     <div class="feature-content">
                         <h3>3D Anatomy Visualization</h3>
-                        <p>Interactive 3D scenes displaying accurate anatomical models of lungs, heart, and brain to demonstrate the physical impacts of vaping on the human body.</p>
+                        <p>3D models of the lungs, heart, and brain show how vaping affects the body.</p>
                         <ul class="feature-list">
-                            <li>Real-time organ degradation</li>
-                            <li>Before/after comparisons</li>
-                            <li>Educational annotations</li>
+                            <li>Lungs change colour to show damage</li>
+                            <li>See healthy organs before damaged ones</li>
+                            <li>Text labels explain each part</li>
                         </ul>
                     </div>
                 </div>
@@ -875,23 +1244,23 @@
                 <div class="feature-card" data-animate="fade-up" data-delay="100">
                     <div class="feature-content">
                         <h3>Interactive Vending Machines</h3>
-                        <p>Users interact with virtual vape vending machines and immediately witness the consequences, creating a cause-and-effect learning loop.</p>
+                        <p>Users pick a vape from a virtual vending machine and then see what it does to them.</p>
                         <ul class="feature-list">
-                            <li>Hand-tracking interactions</li>
-                            <li>Consequence simulations</li>
-                            <li>Choice-based narratives</li>
+                            <li>Pick a vape with your hands or controllers</li>
+                            <li>See the toxins in each flavour</li>
+                            <li>Your choice changes what happens next</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="feature-card" data-animate="fade-up" data-delay="200">
                     <div class="feature-content">
-                        <h3>Immersive Audio Design</h3>
-                        <p>Professional voice narration and background music enhance user engagement and emotional connection to the educational content.</p>
+                        <h3>Audio and Narration</h3>
+                        <p>Voice narration and background music guide users and keep them interested.</p>
                         <ul class="feature-list">
-                            <li>Spatial audio positioning</li>
-                            <li>Guided voiceover</li>
-                            <li>Ambient soundscapes</li>
+                            <li>Sound comes from where things are in the scene</li>
+                            <li>A voice guides you through each part</li>
+                            <li>Background music in every scene</li>
                         </ul>
                     </div>
                 </div>
@@ -899,11 +1268,11 @@
                 <div class="feature-card" data-animate="fade-up" data-delay="300">
                     <div class="feature-content">
                         <h3>First-Time User Tutorial</h3>
-                        <p>Dedicated tutorial scene designed specifically for VR beginners, ensuring accessibility for all users regardless of technical experience.</p>
+                        <p>A short tutorial scene teaches first-time VR users how to move and use the controllers.</p>
                         <ul class="feature-list">
-                            <li>Controller guidance</li>
-                            <li>Comfort settings</li>
-                            <li>Interactive onboarding</li>
+                            <li>Shows how to use the controllers</li>
+                            <li>Comfort settings to reduce motion sickness</li>
+                            <li>Practise before the main experience starts</li>
                         </ul>
                     </div>
                 </div>
@@ -968,31 +1337,31 @@
                     <h2 class="section-title">Agile Sprint Breakdown</h2>
                 </div>
 
-                <div class="process-timeline">
-                    <div class="process-item" data-animate="fade-up">
+                <div class="process-timeline" data-animate>
+                    <div class="process-item">
+                        <div class="process-number">Sprint 1</div>
                         <div class="process-dot"></div>
                         <div class="process-content">
-                            <div class="process-number">Sprint 1</div>
-                            <h3>Research & Planning</h3>
-                            <p>Requirements gathering, user persona development, wireframing, and technical architecture design for the VR environment.</p>
+                            <h3>Research and Demo</h3>
+                            <p>Researched the problem, learned VR development, built a first demo, and tested it at Open Day.</p>
                         </div>
                     </div>
 
-                    <div class="process-item" data-animate="fade-up" data-delay="100">
+                    <div class="process-item">
+                        <div class="process-number">Sprint 2</div>
                         <div class="process-dot"></div>
                         <div class="process-content">
-                            <div class="process-number">Sprint 2</div>
-                            <h3>Development & Integration</h3>
-                            <p>Core VR mechanics implementation, 3D asset creation in Blender, Unity scene building, and initial user testing iterations.</p>
+                            <h3>Learning and Design</h3>
+                            <p>Learned Blender and Unity, designed and planned the app, and tested parts of it with peers and students.</p>
                         </div>
                     </div>
 
-                    <div class="process-item" data-animate="fade-up" data-delay="200">
+                    <div class="process-item">
+                        <div class="process-number">Sprint 3</div>
                         <div class="process-dot"></div>
                         <div class="process-content">
-                            <div class="process-number">Sprint 3</div>
-                            <h3>Polish & Deployment</h3>
-                            <p>Audio integration, UI/UX refinement, performance optimization for Meta Quest 3, final QA testing, and presentation preparation.</p>
+                            <h3>Final Build</h3>
+                            <p>Built all the scenes and features, tested with students and staff, and presented the final app to the clients.</p>
                         </div>
                     </div>
                 </div>
@@ -1060,56 +1429,37 @@
                 </div>
 
 <div class="video-grid">
-    <div class="video-card" data-animate="fade-up" style="cursor: pointer;" onclick="window.open('https://youtu.be/-jYi65Qn5Gc', '_blank')">
-        <div class="video-wrapper" style="background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; position: relative;">
-            <div style="text-align: center; color: white;">
-                <i class="fas fa-play-circle" style="font-size: 4rem; color: var(--vr-accent); margin-bottom: 1rem;"></i>
-                <p style="font-size: 1.1rem; font-weight: 600;">Watch Demo on YouTube</p>
-                <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">Click to open video</p>
-            </div>
-            <div style="position: absolute; bottom: 15px; right: 15px; background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: var(--r-sm); font-size: 0.8rem; color: white;">
-                <i class="fab fa-youtube" style="color: #ff0000; margin-right: 5px;"></i> YouTube
-            </div>
-        </div>
-        <div class="video-info">
-            <h3>Full Application Demo</h3>
-            <p>Complete walkthrough of the 8-minute VR experience showing all interactive features.</p>
-        </div>
-    </div>
-
-    <div class="video-card" data-animate="fade-up" data-delay="100" style="cursor: pointer;" onclick="window.open('https://youtu.be/mlp7_Q9nT24', '_blank')">
-        <div class="video-wrapper" style="background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; position: relative;">
-            <div style="text-align: center; color: white;">
-                <i class="fas fa-play-circle" style="font-size: 4rem; color: var(--vr-accent); margin-bottom: 1rem;"></i>
-                <p style="font-size: 1.1rem; font-weight: 600;">Watch Promo on YouTube</p>
-                <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">Click to open video</p>
-            </div>
-            <div style="position: absolute; bottom: 15px; right: 15px; background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: var(--r-sm); font-size: 0.8rem; color: white;">
-                <i class="fab fa-youtube" style="color: #ff0000; margin-right: 5px;"></i> YouTube
-            </div>
-        </div>
-        <div class="video-info">
-            <h3>Promotional Video</h3>
-            <p>Short promotional video highlighting key features and educational impact.</p>
-        </div>
-    </div>
-    <div class="video-card" data-animate="fade-up" data-delay="100" style="cursor: pointer;" onclick="window.open('https://youtu.be/_mdgW6qob3Q', '_blank')">
-        <div class="video-wrapper" style="background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; position: relative;">
-            <div style="text-align: center; color: white;">
-                <i class="fas fa-play-circle" style="font-size: 4rem; color: var(--vr-accent); margin-bottom: 1rem;"></i>
-                <p style="font-size: 1.1rem; font-weight: 600;">Watch The Journey on YouTube</p>
-                <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">Click to open video</p>
-            </div>
-            <div style="position: absolute; bottom: 15px; right: 15px; background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: var(--r-sm); font-size: 0.8rem; color: white;">
-                <i class="fab fa-youtube" style="color: #ff0000; margin-right: 5px;"></i> YouTube
-            </div>
-        </div>
-        <div class="video-info">
-            <h3>Journey of our VR Application</h3>
-            <p>An immersive educational VR experience developed to raise awareness about vaping using Meta Quest 3, Unity, and Blender.</p>
-        </div>
-    </div>
-</div>
+                    <a class="video-card" href="https://youtu.be/-jYi65Qn5Gc" data-video="-jYi65Qn5Gc" target="_blank" rel="noopener" data-animate="fade-up">
+                        <div class="video-thumb is-zoomed">
+                            <img src="https://img.youtube.com/vi/-jYi65Qn5Gc/hqdefault.jpg" alt="" loading="lazy">
+                            <span class="video-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                        </div>
+                        <div class="video-info">
+                            <h3>Full Application Demo</h3>
+                            <p>A full walkthrough of the 8-minute experience.</p>
+                        </div>
+                    </a>
+                    <a class="video-card" href="https://youtu.be/mlp7_Q9nT24" data-video="mlp7_Q9nT24" target="_blank" rel="noopener" data-animate="fade-up" data-delay="100">
+                        <div class="video-thumb">
+                            <img src="https://img.youtube.com/vi/mlp7_Q9nT24/hqdefault.jpg" alt="" loading="lazy">
+                            <span class="video-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                        </div>
+                        <div class="video-info">
+                            <h3>Promotional Video</h3>
+                            <p>A short video showing the main features.</p>
+                        </div>
+                    </a>
+                    <a class="video-card" href="https://youtu.be/_mdgW6qob3Q" data-video="_mdgW6qob3Q" target="_blank" rel="noopener" data-animate="fade-up" data-delay="200">
+                        <div class="video-thumb">
+                            <img src="https://img.youtube.com/vi/_mdgW6qob3Q/hqdefault.jpg" alt="" loading="lazy">
+                            <span class="video-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                        </div>
+                        <div class="video-info">
+                            <h3>Journey of our VR Application</h3>
+                            <p>How we built the app, from idea to finished project.</p>
+                        </div>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -1122,20 +1472,25 @@
 
             <div class="results-grid">
                 <div class="result-item" data-animate="fade-up">
-                    <div class="result-number">HD</div>
-                    <div class="result-label">High Distinction Grade</div>
+                    <div class="result-number">Hired</div>
+                    <div class="result-label">Follow-on role</div>
+                    <p class="result-sub">For VicHealth's next project</p>
                 </div>
 
                 <div class="result-item" data-animate="fade-up" data-delay="100">
                     <div class="result-number">3</div>
-                    <div class="result-label">Agile Sprints Completed</div>
+                    <div class="result-label">Agile sprints</div>
+                    <p class="result-sub">Led as Scrum Master</p>
                 </div>
 
                 <div class="result-item" data-animate="fade-up" data-delay="200">
-                    <div class="result-number">100%</div>
-                    <div class="result-label">Client Satisfaction</div>
+                    <div class="result-number"><img src="assets/vichealth-logo.png" alt="VicHealth" class="result-logo"></div>
+                    <div class="result-label">Project funder</div>
+                    <p class="result-sub">Health content reviewed by the campus nurse</p>
                 </div>
             </div>
+
+            <p class="results-note">After this project, VicHealth funded Vaping Heist. I was hired for that project based on my work here.<br>Also graded High Distinction as my Master's project.</p>
 
             <div style="margin-top: 3rem; max-width: 800px; margin-left: auto; margin-right: auto;">
                 <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; font-style: italic;">
@@ -1149,17 +1504,34 @@
             </div>
         </section>
 
+        <!-- User Feedback Section -->
+        <section class="quotes-section">
+            <div class="section-header">
+                <span class="section-tag">User Feedback</span>
+                <h2 class="section-title">What Users Said</h2>
+            </div>
+
+            <div class="quotes-grid">
+                <figure class="quote-card" data-animate="fade-up" data-delay="0">
+                    <blockquote>“It was an amazing experience! I had never tried anything like this before. I would give it a 10/10 rating.”</blockquote>
+                    <figcaption><strong>Shihab Sharar Kuntol</strong><span>Master of Data Science Student</span></figcaption>
+                </figure>
+                <figure class="quote-card" data-animate="fade-up" data-delay="100">
+                    <blockquote>“It’s fantastic! Getting all that done in such a short time is impressive. You should be proud of yourself. The lungs scene was spooky but fun, and I loved the walking part. The text animation in the end scene could be clearer, but the final message came across really well.”</blockquote>
+                    <figcaption><strong>Kris Clancy</strong><span>Student Support Officer</span></figcaption>
+                </figure>
+                <figure class="quote-card" data-animate="fade-up" data-delay="200">
+                    <blockquote>“Wow, this was amazing, never experienced before.”</blockquote>
+                    <figcaption><strong>Nanpir Hossain Nijhum</strong><span>Master of Renewable Energy</span></figcaption>
+                </figure>
+            </div>
+        </section>
+
+
         <!-- Project Navigation -->
         <section class="project-nav">
             <div class="project-nav-content">
-                <a href="projects.html" class="nav-project">
-                    <div>
-                        <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Previous</span>
-                        <span>All Projects</span>
-                    </div>
-                </a>
-
-                <a href="about-details.html" class="nav-project" style="flex-direction: row-reverse;">
+                <a href="about-details.html" class="nav-project" style="flex-direction: row-reverse; margin-left: auto;">
                     <div style="text-align: right;">
                         <span style="display: block; font-size: 0.875rem; color: var(--text-muted);">Next</span>
                         <span>About Me</span>
@@ -1176,7 +1548,7 @@
     </footer>
 
     <div class="corner-controls">
-        <button class="theme-toggle fullscreen-toggle" id="fullscreenToggle" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+        <button class="theme-toggle fullscreen-toggle" id="fullscreenToggle" aria-label="Enter fullscreen" hidden>
             <i class="fas fa-expand"></i>
             <i class="fas fa-compress"></i>
         </button>
@@ -1186,28 +1558,88 @@
             </button>
             <div class="palette-swatches" role="group" aria-label="Site colors">
                 <button type="button" class="palette-swatch" data-palette-choice="default" style="--swatch: #ffffff" aria-label="White"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="cream" style="--swatch: #ece6d4" aria-label="Cream"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="blue" style="--swatch: #004293" aria-label="Blue"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="green" style="--swatch: #015422" aria-label="Green"></button>
-                <button type="button" class="palette-swatch" data-palette-choice="purple" style="--swatch: #36004e" aria-label="Purple"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="cream" style="--swatch: #fc7806" aria-label="Orange"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="blue" style="--swatch: #0a7aff" aria-label="Blue"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="green" style="--swatch: #9fd600" aria-label="Green"></button>
+                <button type="button" class="palette-swatch" data-palette-choice="purple" style="--swatch: #d830f0" aria-label="Purple"></button>
             </div>
         </div>
     </div>
+
+    <dialog class="work-dialog video-dialog" id="videoDialog" aria-label="Video">
+        <div class="work-panel">
+            <button type="button" class="work-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+            <div class="video-embed"><iframe title="Video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        </div>
+    </dialog>
+
+    <dialog class="work-dialog video-dialog image-dialog" id="imageDialog" aria-label="Image">
+        <div class="work-panel">
+            <button type="button" class="work-close" aria-label="Close"><i class="fas fa-xmark"></i></button>
+            <button type="button" class="image-nav prev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+            <img src="" alt="">
+            <button type="button" class="image-nav next" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </dialog>
 
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
         <i class="fas fa-arrow-up"></i>
     </button>
 
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=108"></script>
     <script>
 
-        // Gallery lightbox
-        document.querySelectorAll('.gallery-item').forEach(item => {
-            item.addEventListener('click', function() {
-                const img = this.querySelector('img');
-                window.open(img.src, '_blank');
+        // Video pop-up: play the video here instead of opening YouTube
+        (function () {
+            const dialog = document.getElementById('videoDialog');
+            const frame = dialog.querySelector('iframe');
+
+            document.addEventListener('click', (e) => {
+                const card = e.target.closest('.video-card[data-video]');
+                if (card) {
+                    // keep Ctrl/Cmd/Shift-click opening YouTube in a new tab
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    // YouTube refuses embeds without a website address (Error 153), so local files open YouTube instead
+                    if (location.protocol === 'file:') return;
+                    e.preventDefault();
+                    frame.title = card.querySelector('h3').textContent;
+                    frame.src = `https://www.youtube-nocookie.com/embed/${card.dataset.video}?autoplay=1&rel=0`;
+                    dialog.showModal();
+                    return;
+                }
+                if (e.target === dialog || e.target.closest('#videoDialog .work-close')) dialog.close();
             });
-        });
+
+            // stop the video when the pop-up closes
+            dialog.addEventListener('close', () => { frame.src = 'about:blank'; });
+        })();
+
+        // Gallery pop-up: show the screenshot here
+        (function () {
+            const dialog = document.getElementById('imageDialog');
+            const big = dialog.querySelector('img');
+
+            const imgs = [...document.querySelectorAll('.gallery-item img')];
+            let current = 0;
+
+            function show(i) {
+                current = (i + imgs.length) % imgs.length;
+                big.src = imgs[current].src;
+                big.alt = imgs[current].alt;
+            }
+
+            imgs.forEach((img, i) => {
+                img.closest('.gallery-item').addEventListener('click', () => {
+                    show(i);
+                    dialog.showModal();
+                });
+            });
+            dialog.addEventListener('click', (e) => {
+                if (e.target.closest('.image-nav.prev')) show(current - 1);
+                else if (e.target.closest('.image-nav.next')) show(current + 1);
+                else if (e.target === dialog || e.target.closest('.work-close')) dialog.close();
+            });
+        })();
     </script>
 </body>
 </html>

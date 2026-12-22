@@ -220,9 +220,9 @@ class Animator {
 
 // Form Handler
 class FormHandler {
-    constructor() {
-        this.form = document.getElementById('contactForm');
-        this.toast = document.getElementById('toast');
+    constructor(form = document.getElementById('contactForm'), toast = document.getElementById('toast')) {
+        this.form = form;
+        this.toast = toast;
 
         if (this.form) {
             this.init();
@@ -681,7 +681,6 @@ class FullscreenToggle {
         const on = !!this.current();
         this.btn.classList.toggle('is-fullscreen', on);
         this.btn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
-        this.btn.title = on ? 'Exit fullscreen' : 'Fullscreen';
     }
 }
 
@@ -766,6 +765,7 @@ class HeroIntro {
         this.hero = document.querySelector('.hero');
         this.blocks = [...document.querySelectorAll('.hero-intro, .hero-current')];
         if (!this.hero || !this.blocks.length) {
+            document.documentElement.classList.add('intro-done');
             this.markReady();
             return;
         }
@@ -855,6 +855,20 @@ class HeroSlider {
                 if (e.animationName === 'hero-bar-fill') this.go((this.index + 1) % this.slides.length);
             });
         });
+        const pause = this.hero.querySelector('.hero-pause');
+        const togglePause = () => {
+            const paused = pause.getAttribute('aria-pressed') !== 'true';
+            pause.setAttribute('aria-pressed', String(paused));
+            pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+            this.hold('user', paused);
+        };
+        pause?.addEventListener('click', togglePause);
+        document.addEventListener('keydown', (e) => {
+            if (e.code !== 'Space' || !pause || this.reduced || this.holds.has('offscreen')) return;
+            if (e.target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+            e.preventDefault();
+            togglePause();
+        }, { signal: this.life });
         this.bar.addEventListener('pointerenter', () => this.hold('pointer', true));
         this.bar.addEventListener('pointerleave', () => this.hold('pointer', false));
         this.bar.addEventListener('focusin', (e) => this.hold('keyboard', e.target.matches(':focus-visible')));
@@ -869,7 +883,7 @@ class HeroSlider {
         this.hero.classList.toggle('is-static', this.reduced);
         intro.ready.then(() => {
             if (this.life.aborted) return;
-            this.hero.querySelector('.hero-project-image').loading = 'eager';
+            this.hero.querySelector('.hero-project-image, .hero-vr-img').loading = 'eager';
             this.go(0);
         });
     }
@@ -1171,8 +1185,698 @@ function startPage() {
     new HeroSlider(new HeroIntro());
 }
 
+// Copy email button on the contact page
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('.copy-email');
+    if (!button) return;
+    navigator.clipboard.writeText(button.dataset.copy).then(() => {
+        const label = button.querySelector('span');
+        label.textContent = 'Copied';
+        clearTimeout(button.copyTimer);
+        button.copyTimer = setTimeout(() => { label.textContent = 'Copy'; }, 1500);
+    });
+});
+
+// My Work: open a project in the panel over the page
+function closeWorkDialog() {
+    const dialog = document.getElementById('workDialog');
+    if (dialog && dialog.open) dialog.close();
+}
+
+document.addEventListener('click', (e) => {
+    const dialog = document.getElementById('workDialog');
+    if (!dialog) return;
+
+    const card = e.target.closest('.work-card, a[data-page]');
+    if (card) {
+        e.preventDefault();
+        const d = card.dataset;
+        const frame = dialog.querySelector('.work-frame');
+        const summary = dialog.querySelector('.work-summary');
+        dialog.querySelector('.work-title').textContent = d.title;
+
+        // a project with its own page: show that page inside the panel
+        if (d.page) {
+            frame.title = d.title;
+            frame.src = `${d.page}?embed`;
+            frame.hidden = false;
+            summary.hidden = true;
+            dialog.classList.add('is-page');
+            dialog.showModal();
+            return;
+        }
+
+        frame.hidden = true;
+        summary.hidden = false;
+        dialog.classList.remove('is-page');
+        dialog.style.setProperty('--work-color', card.style.getPropertyValue('--work-color'));
+        const cover = dialog.querySelector('.work-cover');
+        const img = cover.querySelector('img');
+        const cardImg = card.querySelector('.work-card-img, .work-card-cc .vrui-app img');
+        if (cardImg) {
+            img.src = cardImg.currentSrc || cardImg.src;
+            img.alt = d.alt || d.title;
+        } else {
+            img.removeAttribute('src');
+            img.alt = '';
+        }
+        cover.classList.toggle('has-image', Boolean(cardImg));
+        cover.querySelector('i').className = `fas ${d.icon || ''}`;
+        dialog.querySelector('.work-text').textContent = d.text;
+        const tools = dialog.querySelector('.work-tools');
+        tools.replaceChildren(...d.tools.split(',').map(t => {
+            const li = document.createElement('li');
+            li.textContent = t.trim();
+            return li;
+        }));
+        dialog.querySelector('.work-github').href = d.github || '';
+        dialog.querySelector('.work-github').style.display = d.github ? '' : 'none';
+        dialog.showModal();
+        return;
+    }
+
+    // close with the X or a click on the dark area outside the panel
+    if (e.target.closest('.work-close') || e.target === dialog) dialog.close();
+});
+
+// unload the project page on close so its video stops
+document.addEventListener('close', (e) => {
+    if (!e.target.matches || !e.target.matches('.work-dialog')) return;
+    const frame = e.target.querySelector('.work-frame');
+    if (frame && !frame.hidden) frame.src = 'about:blank';
+}, true);
+
+// Esc pressed inside the project page closes the panel
+window.addEventListener('message', (e) => {
+    if (e.origin === location.origin && e.data === 'work-close') closeWorkDialog();
+});
+
+if (document.documentElement.hasAttribute('data-embed') && window.parent !== window) {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.querySelector('dialog[open]')) window.parent.postMessage('work-close', location.origin === 'null' ? '*' : location.origin);
+    });
+}
+
+// My Work tiles: shrink a little while scrolling, spring back when it stops
+(function () {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let cards = [], last = 0, vel = 0, smooth = 0, running = false;
+
+    function tick() {
+        const v = window.scrollY - last;
+        last = window.scrollY;
+        vel += (v - vel) * 0.2;
+        smooth += (Math.min(Math.abs(v), 40) - smooth) * 0.15;
+        const scale = 1 - Math.min(smooth / 40, 1) * 0.12;
+        cards.forEach((card) => {
+            card.style.scale = scale.toFixed(3);
+        });
+        if (smooth > 0.05 || Math.abs(vel) > 0.05) {
+            requestAnimationFrame(tick);
+        } else {
+            running = false;
+            cards.forEach((card) => { card.style.scale = ''; });
+        }
+    }
+
+    last = window.scrollY;
+    window.addEventListener('scroll', () => {
+        if (running) return;
+        cards = [...document.querySelectorAll('.work-card')];
+        if (!cards.length || reduce.matches) { last = window.scrollY; return; }
+        running = true;
+        requestAnimationFrame(tick);
+    }, { passive: true });
+})();
+
+// About panel: the menu's About link slides a panel in from the right
+// and pushes the page to the left, instead of opening a new page
+class AboutPanel {
+    constructor() {
+        if (document.documentElement.hasAttribute('data-embed')) return;
+        this.stack = [];
+        this.current = null;
+        // About and Contact: the menu link slides a panel in from the right
+        this.panels = [
+            this.make('aboutPanel', 'About Tamim', 'about-details.html', `
+                        <img class="about-photo" src="assets/n1-clean.webp" alt="Tamim">
+                        <p>I turn what people need into working software. At Federation University Australia I built Cloud Control, a six-episode game that teaches students about vaping.</p>
+                        <p>It started with a degree in Computer Science and Engineering, where I built my first real projects: an Android app for a farming company and a healthcare platform for doctors and patients.</p>
+            <p>In 2023 I moved to Ballarat for a Master of Technology at Federation University Australia. Outside class, I worked in customer service, supported students as a Residential Advisor and led the Student Senate as Chair.</p>
+            <p>My Master's project was a virtual reality app for VicHealth that shows young people how vaping harms the body. That work led the University to hire me for Cloud Control.</p>
+            <h2 class="about-panel-h">Experience</h2>
+            <ul class="about-panel-list">
+                <li><span>2026</span><div><b>ICT Systems Project Officer</b><small>Federation University</small></div></li>
+                <li><span>2025 &ndash; 2026</span><div><b>Project IT Officer</b><small>Federation University</small></div></li>
+                <li><span>2024</span><div><b>Developer and Scrum Master</b><small>Federation University, internship</small></div></li>
+                <li><span>2022</span><div><b>Web Developer</b><small>North South University, internship</small></div></li>
+                <li><span>2020</span><div><b>Mobile App Developer</b><small>Agro Ltd, internship</small></div></li>
+            </ul>
+            <h2 class="about-panel-h">Leadership</h2>
+            <ul class="about-panel-list">
+                <li><span>2024</span><div><b>Student Senate Representative and Chair</b><small>Federation University</small></div></li>
+                <li><span>2023 &ndash; 2024</span><div><b>Student Residential Advisor</b><small>Federation University</small></div></li>
+                <li><span>2023 &ndash; 2024</span><div><b>Crew Member</b><small>Ballarat Association of Residential Students</small></div></li>
+            </ul>
+            <h2 class="about-panel-h">Customer Service</h2>
+            <ul class="about-panel-list">
+                <li><span>2023 &ndash; 2025</span><div><b>Front of House</b><small>The Pancake Kitchen, Ballarat</small></div></li>
+                <li><span>2023 &ndash; 2024</span><div><b>Customer Service Representative</b><small>Dusk Wendouree</small></div></li>
+                <li><span>2023 &ndash; 2024</span><div><b>Customer Service Volunteer</b><small>The Salvation Army, Ballarat</small></div></li>
+            </ul>`),
+            this.make('contactPanel', 'Contact Tamim', 'contact.html', `
+            <span class="section-tag">Contact</span>
+            <h2 class="about-panel-title">Let's Connect</h2>
+            <div class="contact-methods">
+                <div class="contact-method">
+                    <div class="method-details">
+                        <span class="method-label">Email</span>
+                        <a href="mailto:tamim.hasan9607@gmail.com">tamim.hasan9607@gmail.com</a>
+                    </div>
+                    <button type="button" class="copy-email" data-copy="tamim.hasan9607@gmail.com" aria-label="Copy email address">
+                        <i class="far fa-copy" aria-hidden="true"></i><span>Copy</span>
+                    </button>
+                </div>
+            </div>
+            <div class="social-buttons">
+                <a href="https://github.com/tamimhasan9607" target="_blank" rel="noopener noreferrer" class="social-button" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <a href="https://linkedin.com/in/tamim9607" target="_blank" rel="noopener noreferrer" class="social-button" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+            </div>
+            <form class="contact-form" action="https://formspree.io/f/mbdapydr" method="POST">
+                <div class="form-group">
+                    <label for="cpName">Name</label>
+                    <input type="text" id="cpName" name="name" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="cpEmail">Email</label>
+                    <input type="email" id="cpEmail" name="email" placeholder="youremail@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="cpMessage">Message</label>
+                    <textarea id="cpMessage" name="message" rows="4" placeholder="Tell me about your project..." required></textarea>
+                </div>
+                <input type="hidden" name="_replyto" value="tamim.hasan9607@gmail.com">
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>Send Message</span> <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+            <div class="toast"><i class="fas fa-check-circle"></i><span>Message sent successfully!</span></div>`, true),
+            this.make('projectsPanel', 'Projects', '#projects', `
+            <div class="proj-grid">
+                <a class="proj-item" href="cloud-control-project.html"><span class="proj-icon"><img src="assets/cc/koala-park.jpg" alt="" loading="lazy"></span>Cloud Control</a>
+                <a class="proj-item" href="vr-project.html"><span class="proj-icon"><img src="assets/tiles/vr.jpg" alt="" loading="lazy"></span>Beyond the Vape</a>
+                <a class="proj-item" href="heartland-project.html"><span class="proj-icon"><img src="assets/tiles/heartland.jpg" alt="" loading="lazy"></span>Heartland Equestrian App</a>
+                <a class="proj-item" href="ev-project.html"><span class="proj-icon"><img src="assets/tiles/ev.jpg" alt="" loading="lazy"></span>EV Adoption Analytics</a>
+                <a class="proj-item" href="fhir-project.html"><span class="proj-icon"><img src="assets/tiles/fhir.jpg" alt="" loading="lazy"></span>FHIR Patient Lookup</a>
+                <a class="proj-item" href="car-insurance-project.html"><span class="proj-icon"><img src="assets/tiles/car.jpg" alt="" loading="lazy"></span>Car Insurance Claims</a>
+                <a class="proj-item" href="biometrics-project.html"><span class="proj-icon"><img src="assets/tiles/biometrics.jpg" alt="" loading="lazy"></span>Biometrics and Privacy</a>
+                <a class="proj-item" href="supply-chain-project.html"><span class="proj-icon"><img class="art" src="assets/tiles/supply-art.png" alt="" loading="lazy"></span>Supply Chain Optimization</a>
+                <a class="proj-item" href="cardio-project.html"><span class="proj-icon"><img class="art" src="assets/tiles/cardio-art.png" alt="" loading="lazy"></span>Cardio Predict</a>
+                <a class="proj-item" href="covid-project.html"><span class="proj-icon"><img class="art" src="assets/tiles/covid-art.png" alt="" loading="lazy"></span>COVID-19 and TB Classification</a>
+                <a class="proj-item" href="nsu-web-project.html"><span class="proj-icon"><i class="fas fa-stethoscope" aria-hidden="true"></i></span>Doctor and Patient Platform</a>
+                <a class="proj-item" href="agro-app-project.html"><span class="proj-icon"><i class="fas fa-mobile-screen" aria-hidden="true"></i></span>Stock and Staff App</a>
+            </div>`, false, 'Projects'),
+            this.make('projectViewer', 'Project', '#project-view', `<iframe class="proj-frame" title="Project"></iframe>`, false, 'Project')
+        ];
+        this.setupViewer(this.panels[3]);
+        const contact = this.panels[1].el;
+        new FormHandler(contact.querySelector('form'), contact.querySelector('.toast'));
+
+        // Capture phase, so the page router never sees a panel menu click
+        document.addEventListener('click', (e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            // A project icon opens its page inside a window, not a new page
+            const item = e.target.closest?.('.proj-item, [data-open-project]');
+            if (item) {
+                e.preventDefault();
+                e.stopPropagation();
+                const href = item.getAttribute('href');
+                // Already open: bring that project to the front
+                const same = this.stack.find(p => p.viewer && p.page === href);
+                if (same) { this.open(same, true); return; }
+                // Otherwise use a closed project window, or make a new one
+                let viewer = this.panels.find(p => p.viewer && !this.stack.includes(p));
+                if (!viewer) {
+                    viewer = this.make('projectViewer' + this.panels.length, 'Project', '#project-view', `<iframe class="proj-frame" title="Project"></iframe>`, false, 'Project');
+                    this.panels.push(viewer);
+                    this.setupViewer(viewer);
+                }
+                viewer.page = href;
+                const name = item.dataset.title || item.textContent.trim();
+                viewer.el.querySelector('.panel-bar b').textContent = name;
+                const frame = viewer.el.querySelector('.proj-frame');
+                frame.title = name;
+                frame.src = `${href}?embed`;
+                // Each new project window sits a little lower and to the right
+                const n = this.stack.filter(p => p.viewer).length;
+                viewer.el.style.translate = n ? `${n * 28}px ${n * 28}px` : '';
+                // Like a Mac: the windows already open stay behind
+                this.open(viewer, true);
+                return;
+            }
+            const link = e.target.closest?.('.nav-menu a[href], .dock a[href]');
+            const panel = link && this.panels.find(p => link.getAttribute('href').endsWith(p.href));
+            if (panel) {
+                e.preventDefault();
+                e.stopPropagation();
+                // About and Contact open on top of the project windows, outside Stage Manager
+                if (panel === this.panels[0] || panel === this.panels[1]) {
+                    if (this.overlay === panel) this.hideOverlay();
+                    else this.showOverlay(panel);
+                    return;
+                }
+                this.hideOverlay();
+                if (this.current === panel) this.closePanel(panel);
+                else this.open(panel, this.stack.includes(panel));
+                return;
+            }
+            if (!this.stack.length && !this.overlay) return;
+            if (e.target.closest('.navbar a[href]')) {
+                this.close();
+                return;
+            }
+            // A click outside About or Contact closes it, and nothing else
+            if (this.overlay && !e.target.closest('.navbar, .dock')) {
+                if (!this.overlay.el.contains(e.target)) this.hideOverlay();
+                return;
+            }
+            // Like Stage Manager: a click on the empty desktop moves every window to the previews
+            // (the press must start on the desktop too: a preview grows away from under the pointer)
+            if (this.stack.length && window.innerWidth > 768 && !this.pressOnWindow && !e.target.closest('.about-panel, .navbar, .dock, a, button')) {
+                // A second click brings the last window back, like on a Mac
+                this.desktop = !this.desktop;
+                this.update();
+            }
+        }, true);
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (this.overlay) this.hideOverlay();
+            else if (this.current) this.closePanel(this.current);
+        });
+        // Esc pressed inside a project page closes its window
+        window.addEventListener('message', (e) => {
+            if (e.origin === location.origin && e.data === 'work-close' && this.current && !this.overlay) this.closePanel(this.current);
+        });
+        window.addEventListener('popstate', () => this.close());
+        window.addEventListener('resize', () => this.update());
+        document.addEventListener('pointerdown', (e) => { this.pressOnWindow = Boolean(e.target.closest?.('.about-panel')); }, true);
+    }
+
+    make(id, label, href, html, left = false, title = '') {
+        const el = document.createElement('aside');
+        el.className = left ? 'about-panel contact-panel' : title ? 'about-panel projects-panel' : 'about-panel';
+        el.id = id;
+        el.setAttribute('aria-label', label);
+        el.setAttribute('aria-hidden', 'true');
+        el.inert = true;
+        el.innerHTML = `<div class="panel-bar"><b>${title || (left ? 'Contact' : 'About')}</b><button type="button" class="about-panel-close" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>` + html;
+        document.body.appendChild(el);
+        el.querySelector('.about-panel-close').addEventListener('click', () => this.closePanel(this.panels.find(p => p.el === el)));
+        // Clicking a window behind another brings it to the front
+        el.addEventListener('pointerdown', () => {
+            const panel = this.panels.find(p => p.el === el);
+            if (panel && this.stack.includes(panel) && this.current !== panel) this.open(panel, true);
+        });
+        // Resize from any edge or corner, like a Mac window
+        const EDGE = 7;
+        const edgeAt = (e) => {
+            const overlay = el.classList.contains('is-overlay');
+            if (window.innerWidth <= 768 || (!overlay && (document.documentElement.classList.contains('stage') || !el.classList.contains('is-front')))) return '';
+            const r = el.getBoundingClientRect();
+            const t = e.clientY - r.top, b = r.bottom - e.clientY, l = e.clientX - r.left, rt = r.right - e.clientX;
+            // Corners get a bigger grab area, since the window's rounded corners are cut away
+            const C = 13;
+            if (Math.min(t, b) < C && Math.min(l, rt) < C) return (t < b ? 'n' : 's') + (l < rt ? 'w' : 'e');
+            const v = t < EDGE ? 'n' : b < EDGE ? 's' : '';
+            const h = l < EDGE ? 'w' : rt < EDGE ? 'e' : '';
+            return v + h;
+        };
+        const CURSOR = { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', ne: 'nesw-resize', sw: 'nesw-resize', nw: 'nwse-resize', se: 'nwse-resize' };
+        el.addEventListener('pointermove', (e) => { if (!el.classList.contains('is-resizing') && !el.classList.contains('is-dragging')) el.style.cursor = CURSOR[edgeAt(e)] || ''; });
+        el.addEventListener('pointerdown', (e) => {
+            const dir = e.button === 0 ? edgeAt(e) : '';
+            if (!dir) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const r = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+            el.setPointerCapture(e.pointerId);
+            el.classList.add('is-resizing', 'is-moved');
+            const move = (ev) => {
+                const dx = ev.clientX - x0, dy = ev.clientY - y0;
+                let L = r.left, T = r.top, R = r.right, B = r.bottom;
+                if (dir.includes('w')) L = Math.min(Math.max(r.left + dx, 0), R - 340);
+                if (dir.includes('e')) R = Math.max(Math.min(r.right + dx, window.innerWidth), L + 340);
+                if (dir.includes('n')) T = Math.min(Math.max(r.top + dy, 50), B - 260);
+                if (dir.includes('s')) B = Math.max(Math.min(r.bottom + dy, window.innerHeight - 8), T + 260);
+                Object.assign(el.style, { width: (R - L) + 'px', height: (B - T) + 'px', bottom: 'auto', maxHeight: 'none' });
+                // Shift the window so its edges land where the pointer put them
+                const [sx = 0, sy = 0] = (el.style.translate || '0px 0px').split(' ').map(parseFloat);
+                const nr = el.getBoundingClientRect();
+                el.style.translate = `${sx + L - nr.left}px ${(sy || 0) + T - nr.top}px`;
+            };
+            const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.classList.remove('is-resizing'); };
+            el.addEventListener('pointermove', move);
+            el.addEventListener('pointerup', up);
+        }, true);
+        // Drag the window by its title bar, like a Mac window
+        const bar = el.querySelector('.panel-bar');
+        bar.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || e.target.closest('button') || window.innerWidth <= 768 || (document.documentElement.classList.contains('stage') && !el.classList.contains('is-overlay'))) return;
+            const [sx = 0, sy = 0] = (el.style.translate || '0px 0px').split(' ').map(parseFloat);
+            const r = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+            bar.setPointerCapture(e.pointerId);
+            el.classList.add('is-dragging', 'is-moved');
+            const move = (ev) => {
+                const dx = Math.min(Math.max(ev.clientX - x0, -r.left), window.innerWidth - r.right);
+                const dy = Math.min(Math.max(ev.clientY - y0, 50 - r.top), window.innerHeight - r.top - 40);
+                el.style.translate = `${sx + dx}px ${sy + (dy || 0)}px`;
+            };
+            const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); el.classList.remove('is-dragging'); };
+            bar.addEventListener('pointermove', move);
+            bar.addEventListener('pointerup', up);
+        });
+        return { el, href, left, center: Boolean(title) };
+    }
+
+    hide(panel) {
+        // A Projects or project window keeps its spot and size while it fades out,
+        // instead of jumping back to its starting place first
+        if (panel.el.classList.contains('projects-panel') && panel.el.classList.contains('is-open')) {
+            const r = panel.el.getBoundingClientRect();
+            Object.assign(panel.el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, right: 'auto', bottom: 'auto', margin: '0', maxHeight: 'none', translate: 'none' });
+        }
+        panel.el.classList.remove('is-open', 'is-front', 'is-overlay');
+        setTimeout(() => { if (!panel.el.classList.contains('is-open')) { Object.assign(panel.el.style, { translate: '', width: '', height: '', bottom: '', maxHeight: '', left: '', top: '', right: '', margin: '' }); panel.el.classList.remove('is-moved'); } }, 600);
+        panel.el.setAttribute('aria-hidden', 'true');
+        panel.el.inert = true;
+    }
+
+    open(panel, keep = false) {
+        this.desktop = false;
+        if (!this.stack) this.stack = [];
+        // A new window replaces the open ones, unless it opens on top of them
+        if (!keep) {
+            this.stack.filter(p => p !== panel).forEach(p => this.hide(p));
+            this.stack = [];
+        }
+        // Page changes can replace the body's children, so put the panels back
+        this.panels.forEach(p => {
+            if (!p.el.isConnected) {
+                document.body.appendChild(p.el);
+                p.el.getBoundingClientRect(); // let it start from the closed spot, so it slides in
+            }
+        });
+        this.stack = this.stack.filter(p => p !== panel).concat(panel);
+        // Reopened soon after closing: drop the spot it was held at while fading out
+        if (panel.el.classList.contains('projects-panel') && !panel.el.classList.contains('is-open')) {
+            Object.assign(panel.el.style, { left: '', top: '', right: '', bottom: '', margin: '', maxHeight: '' });
+            if (!panel.el.classList.contains('is-moved')) Object.assign(panel.el.style, { width: '', height: '' });
+        }
+        panel.el.classList.add('is-open');
+        panel.el.setAttribute('aria-hidden', 'false');
+        panel.el.inert = false;
+        this.update();
+        document.querySelectorAll('.nav-menu.active').forEach(menu => menu.classList.remove('active'));
+        document.querySelectorAll('.hamburger.active').forEach(btn => btn.classList.remove('active'));
+    }
+
+    // A project window: back dot returns to the Projects window
+    setupViewer(viewer) {
+        viewer.viewer = true;
+        viewer.el.classList.add('proj-viewer');
+        viewer.el.querySelector('.panel-bar').insertAdjacentHTML('beforeend', '<button type="button" class="proj-back" aria-label="Back to Projects"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>');
+        viewer.el.querySelector('.proj-back').addEventListener('click', () => {
+            this.closePanel(viewer);
+            this.open(this.panels[2], true);
+        });
+    }
+
+    // Front window on top, and the dock dots for every open window
+    update() {
+        // Remember where each open window is, so it can glide to its new spot
+        const before = new Map();
+        this.panels.forEach(p => { if (p.el.classList.contains('is-open')) before.set(p, p.el.getBoundingClientRect()); });
+        this.layout();
+        if (window.innerWidth <= 768) return;
+        const html = document.documentElement;
+        html.classList.add('flipping');
+        clearTimeout(this.flipTimer);
+        this.flipTimer = setTimeout(() => html.classList.remove('flipping'), 380);
+        before.forEach((a, p) => {
+            if (!p.el.classList.contains('is-open')) return;
+            const b = p.el.getBoundingClientRect();
+            if (Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1) return;
+            // One even scale for width and height, so nothing inside stretches while it moves
+            const L = p.el.offsetLeft, T = p.el.offsetTop, W = p.el.offsetWidth;
+            const at = r => `translate(${r.left - L}px, ${r.top - T}px) scale(${r.width / W})`;
+            p.el.animate([
+                { translate: 'none', transformOrigin: '0 0', transform: at(a) },
+                { translate: 'none', transformOrigin: '0 0', transform: at(b) }
+            ], { duration: 420, easing: 'cubic-bezier(0.25, 0.9, 0.25, 1)' });
+        });
+    }
+
+    layout() {
+        // Desktop shown: every open window waits as a preview
+        const desk = Boolean(this.desktop && this.stack.length);
+        this.stack.forEach((p, i) => { p.el.style.zIndex = 900 + i; p.el.classList.toggle('is-front', !desk && i === this.stack.length - 1); });
+        // Stage Manager: with two or more windows, the others become previews on the left
+        const stage = (this.stack.length > 1 || desk) && window.innerWidth > 768;
+        document.documentElement.classList.toggle('stage', stage);
+        // Previews keep the same real size as the front window and are only scaled down,
+        // so a project page inside never has to re-lay itself out when it moves
+        document.documentElement.style.setProperty('--stage-scale', (180 / Math.max(400, window.innerWidth - 290)).toFixed(4));
+        document.documentElement.classList.toggle('desk-clear', stage && desk);
+        (desk ? this.stack.slice() : this.stack.slice(0, -1)).reverse().forEach((p, i) => p.el.style.setProperty('--stage-y', `${100 + i * 140}px`));
+        this.current = desk ? null : this.stack[this.stack.length - 1] || null;
+        const html = document.documentElement;
+        html.classList.toggle('about-open', this.stack.length > 0 || Boolean(this.overlay));
+        html.classList.toggle('panel-left', this.overlay === this.panels[1]);
+        html.classList.toggle('open-about', this.overlay === this.panels[0]);
+        html.classList.toggle('open-contact', this.overlay === this.panels[1]);
+        html.classList.toggle('open-projects', this.stack.some(p => p === this.panels[2] || p.viewer));
+    }
+
+    showOverlay(panel) {
+        if (this.overlay && this.overlay !== panel) this.hide(this.overlay);
+        if (!panel.el.isConnected) { document.body.appendChild(panel.el); panel.el.getBoundingClientRect(); }
+        this.overlay = panel;
+        panel.el.classList.add('is-open', 'is-overlay');
+        panel.el.style.zIndex = 1000;
+        panel.el.setAttribute('aria-hidden', 'false');
+        panel.el.inert = false;
+        this.update();
+    }
+
+    hideOverlay() {
+        if (!this.overlay) return;
+        this.hide(this.overlay);
+        this.overlay = null;
+        this.update();
+    }
+
+    closePanel(panel) {
+        if (panel && panel === this.overlay) { this.hideOverlay(); return; }
+        if (!panel || !this.stack) return;
+        this.hide(panel);
+        this.stack = this.stack.filter(p => p !== panel);
+        this.update();
+    }
+
+    close() {
+        this.desktop = false;
+        if (this.overlay) { this.hide(this.overlay); this.overlay = null; }
+        (this.stack || []).forEach(p => this.hide(p));
+        this.stack = [];
+        this.update();
+    }
+}
+
+// Homepage: clicking a project window brings it to the front
+document.addEventListener('click', (e) => {
+    const win = e.target.closest('.stack-win');
+    if (!win || win.dataset.pos === '3' || e.target.closest('a')) return;
+    const wins = [...win.parentElement.children].sort((a, b) => a.dataset.pos - b.dataset.pos).filter(w => w !== win);
+    [...wins, win].forEach((w, i) => { w.dataset.pos = i; });
+});
+
 // Initialize everything when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     startPage();
     new PageRouter();
+    new AboutPanel();
+    // Load the Projects folder pictures quietly after the page is ready, so opening the folder never waits on them
+    window.addEventListener('load', () => setTimeout(() => {
+        document.querySelectorAll('.proj-icon img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+    }, 2500), { once: true });
+    // The intro text plays its entrance once on page load, then the class goes
+    const intro = document.querySelector('.home-intro.is-entering');
+    if (intro) intro.lastElementChild.addEventListener('animationend', () => intro.classList.remove('is-entering'), { once: true });
+    const dockIn = document.querySelector('.dock.is-entering');
+    if (dockIn) dockIn.addEventListener('animationend', (e) => {
+        if (e.target !== dockIn) return;
+        dockIn.classList.remove('is-entering');
+        // Once the dock is in, each icon lifts and shows its name in turn, so visitors see what they are
+        const items = [...dockIn.querySelectorAll('.dock-item')].filter((i) => !i.hidden && i.offsetParent);
+        let n = 0, t = null;
+        const next = () => {
+            items.forEach((i) => i.classList.remove('is-peek'));
+            if (n >= items.length) {
+                // When the tour ends, About opens by itself and stays open, unless the visitor already opened something
+                if (window.innerWidth > 768 && !document.documentElement.classList.contains('about-open')) {
+                    dockIn.querySelector('a[href*="about"]')?.click();
+                    // 2 seconds later the close dot pulses a few times, so visitors know they can close it
+                    const dot = document.querySelector('#aboutPanel .about-panel-close');
+                    if (dot) setTimeout(() => {
+                        dot.classList.add('is-hint');
+                        dot.addEventListener('animationend', () => dot.classList.remove('is-hint'), { once: true });
+                    }, 2000);
+                }
+                return;
+            }
+            items[n++].classList.add('is-peek');
+            t = setTimeout(next, 750);
+        };
+        // Stops as soon as the visitor reaches for the dock
+        dockIn.addEventListener('pointerenter', () => { clearTimeout(t); items.forEach((i) => i.classList.remove('is-peek')); n = items.length; }, { once: true });
+        t = setTimeout(next, 200);
+    });
+    // Featured project windows: each one moves by its title bar, resizes from any edge and closes on its own
+    const feat = document.querySelector('.feat-win:not(.feat-back)');
+    const back = document.querySelector('.feat-back');
+    const wins = [feat, back].filter(Boolean);
+    if (feat) {
+        const EDGE = 8, MIN_W = 220, MIN_H = 240;
+        const featDock = document.querySelector('.dock-featured');
+        // The dock icon shows while a featured window is closed
+        const sync = () => { if (featDock) featDock.hidden = !wins.some((w) => w.hidden); };
+        // Play a short animation class, then run what comes after it
+        const play = (el, cls, done) => {
+            el.classList.add(cls);
+            el.addEventListener('animationend', () => { el.classList.remove(cls); if (done) done(); }, { once: true });
+        };
+        // The window clicked last sits on top of the other one
+        // After the page loads, each window plays its entrance once, then the class goes
+        wins.forEach((w) => w.addEventListener('animationend', () => w.classList.remove('is-entering'), { once: true }));
+        const toTop = (w) => wins.forEach((o) => o.classList.toggle('is-top', o === w));
+        toTop(feat);
+        // Put both windows back in their starting places
+        const restack = () => {
+            wins.forEach((w) => {
+                w.classList.remove('is-placed');
+                ['left', 'top', 'width', 'height'].forEach((p) => w.style.removeProperty(p));
+                w.classList.remove('is-sized');
+            });
+            toTop(feat);
+        };
+
+        // Open and close
+        wins.forEach((w) => {
+            w.querySelector('.feat-close').addEventListener('click', () => {
+                if (w.classList.contains('is-closing')) return;
+                const wasShown = featDock && featDock.hidden;
+                play(w, 'is-closing', () => {
+                    w.hidden = true;
+                    w.classList.remove('is-raised');
+                    sync();
+                    if (wasShown && featDock) play(featDock, 'is-arriving');
+                });
+            });
+        });
+        // The dock icon opens any closed one again, on top of any open windows
+        if (featDock) featDock.addEventListener('click', () => {
+            if (featDock.classList.contains('is-leaving')) return;
+            restack();
+            wins.forEach((w) => {
+                w.classList.add('is-raised');
+                if (w.hidden) { w.hidden = false; play(w, 'is-opening'); }
+            });
+            play(featDock, 'is-leaving', sync);
+        });
+        // Clicking anywhere else lets them go back behind the other windows
+        document.addEventListener('pointerdown', (e) => {
+            const inWin = wins.find((w) => w.contains(e.target));
+            if (inWin) { toTop(inWin); return; }
+            if (!e.target.closest('.dock-featured')) wins.forEach((w) => w.classList.remove('is-raised'));
+        }, true);
+        sync();
+
+        // Moving and resizing, the same for each window
+        const cursors = { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', ne: 'nesw-resize', sw: 'nesw-resize', nw: 'nwse-resize', se: 'nwse-resize' };
+        wins.forEach((win) => {
+            const bar = win.querySelector('.feat-bar');
+            // Swap the centred start position for plain pixels, so moving and resizing are simple
+            const place = () => {
+                if (win.classList.contains('is-placed')) return;
+                // A tilted window straightens when it is first moved, keeping its centre in place
+                const r = win.getBoundingClientRect(), p = win.offsetParent.getBoundingClientRect();
+                const w = win.offsetWidth, h = win.offsetHeight;
+                win.style.left = `${r.left + r.width / 2 - w / 2 - p.left}px`;
+                win.style.top = `${r.top + r.height / 2 - h / 2 - p.top}px`;
+                win.style.width = `${w}px`;
+                win.classList.add('is-placed');
+            };
+            const edgeAt = (e) => {
+                if (window.innerWidth <= 768) return '';
+                const r = win.getBoundingClientRect();
+                // Rounded corners get a bigger grab area, like the other windows
+                const top = e.clientY - r.top, bottom = r.bottom - e.clientY, left = e.clientX - r.left, right = r.right - e.clientX;
+                const near = (a, b) => a < 16 && b < 16;
+                if (near(top, left)) return 'nw';
+                if (near(top, right)) return 'ne';
+                if (near(bottom, left)) return 'sw';
+                if (near(bottom, right)) return 'se';
+                let d = '';
+                if (top < EDGE) d += 'n'; else if (bottom < EDGE) d += 's';
+                if (left < EDGE) d += 'w'; else if (right < EDGE) d += 'e';
+                return d;
+            };
+            win.addEventListener('pointermove', (e) => {
+                if (win.classList.contains('is-dragging') || win.classList.contains('is-resizing')) return;
+                win.style.cursor = cursors[edgeAt(e)] || '';
+            });
+            win.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 || window.innerWidth <= 768 || e.target.closest('.feat-close')) return;
+                const dir = edgeAt(e);
+                const onBar = !dir && bar.contains(e.target);
+                if (!dir && !onBar) return;
+                e.preventDefault();
+                place();
+                const r = win.getBoundingClientRect();
+                const sx = e.clientX, sy = e.clientY;
+                const l0 = parseFloat(win.style.left), t0 = parseFloat(win.style.top), w0 = r.width, h0 = r.height;
+                const top = 44, vw = window.innerWidth, vh = window.innerHeight;
+                win.setPointerCapture(e.pointerId);
+                win.classList.add(dir ? 'is-resizing' : 'is-dragging');
+                const move = (ev) => {
+                    let dx = ev.clientX - sx, dy = ev.clientY - sy;
+                    if (!dir) {
+                        dx = Math.min(vw - r.right, Math.max(-r.left, dx));
+                        dy = Math.min(vh - r.bottom, Math.max(top - r.top, dy));
+                        win.style.left = `${l0 + dx}px`;
+                        win.style.top = `${t0 + dy}px`;
+                        return;
+                    }
+                    let w = w0, h = h0, l = l0, t = t0;
+                    if (dir.includes('e')) w = Math.min(vw - r.left, Math.max(MIN_W, w0 + dx));
+                    if (dir.includes('w')) { w = Math.min(r.right, Math.max(MIN_W, w0 - dx)); l = l0 + (w0 - w); }
+                    if (dir.includes('s')) h = Math.min(vh - r.top, Math.max(MIN_H, h0 + dy));
+                    if (dir.includes('n')) { h = Math.min(r.bottom - top, Math.max(MIN_H, h0 - dy)); t = t0 + (h0 - h); }
+                    win.style.width = `${w}px`;
+                    win.style.left = `${l}px`;
+                    if (dir.includes('n') || dir.includes('s')) { win.style.height = `${h}px`; win.style.top = `${t}px`; win.classList.add('is-sized'); }
+                };
+                const up = () => {
+                    win.classList.remove('is-dragging', 'is-resizing');
+                    win.removeEventListener('pointermove', move);
+                    win.removeEventListener('pointerup', up);
+                    win.removeEventListener('pointercancel', up);
+                };
+                win.addEventListener('pointermove', move);
+                win.addEventListener('pointerup', up);
+                win.addEventListener('pointercancel', up);
+            });
+        });
+    }
 });
+
